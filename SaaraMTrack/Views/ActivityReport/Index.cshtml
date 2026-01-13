@@ -1,0 +1,131 @@
+﻿@model IEnumerable<SaaraMTrack.Models.ActivityReport>
+
+@{
+    ViewBag.Title = "Activity Report";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <h4>Activity Report</h4>
+
+    <!-- FILTERS -->
+    <form method="get">
+        <div class="row">
+
+            <div class="col-md-3 form-group">
+                <label>Area</label>
+                @Html.DropDownList("areaId",
+                    (IEnumerable<SelectListItem>)ViewBag.Areas,
+                    new { @class = "form-control" })
+            </div>
+
+            <div class="col-md-3 form-group">
+                <label>User</label>
+                @Html.DropDownList("userId",
+                    (IEnumerable<SelectListItem>)ViewBag.Users,
+                    new { @class = "form-control" })
+            </div>
+
+            <div class="col-md-3 form-group">
+                <label>Group</label>
+                @Html.DropDownList("groupId",
+                    (IEnumerable<SelectListItem>)ViewBag.Groups,
+                    new { @class = "form-control" })
+            </div>
+
+            <div class="col-md-3 form-group">
+                <label>Lead Status</label>
+                @Html.DropDownList("leadStatus",
+                    (IEnumerable<SelectListItem>)ViewBag.LeadStatuses,
+                    new { @class = "form-control" })
+            </div>
+
+            <div class="col-md-3 form-group">
+                <label>Tran Date From</label>
+                <input type="date" name="tranDateFrom" class="form-control" />
+            </div>
+
+            <div class="col-md-3 form-group">
+                <label>Tran Date To</label>
+                <input type="date" name="tranDateTo" class="form-control" />
+            </div>
+
+            <div class="col-md-3 form-group">
+                <label>Next Action Date From</label>
+                <input type="date" name="nextActionDateFrom" class="form-control" />
+            </div>
+
+            <div class="col-md-3 form-group">
+                <label>Next Action Date To</label>
+                <input type="date" name="nextActionDateTo" class="form-control" />
+            </div>
+
+            <div class="col-md-4 form-group">
+                <label>Lead Name</label>
+                <input type="text" name="leadName" class="form-control" />
+            </div>
+
+            <div class="col-md-8 form-group" style="margin-top:25px;">
+                <button type="submit" class="btn-primary">Refresh</button>
+                <a href="/ActivityReport/Index" class="btn-secondary" style="margin-left:10px;">
+                    Clear
+                </a>
+            </div>
+
+        </div>
+    </form>
+
+    <hr />
+
+    <!-- REPORT TABLE -->
+    <table class="table-card">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Group</th>
+                <th>Area</th>
+                <th>Lead</th>
+                <th>Tran Date</th>
+                <th>Next Action Date</th>
+                <th>Next Action</th>
+                <th>Edit Date</th>
+                <th>Other Users</th>
+                <th>Status</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.UserName</td>
+                        <td>@r.GroupName</td>
+                        <td>@r.AreaName</td>
+                        <td>@r.LeadName</td>
+                        <td>@r.ActivityDate.ToString("dd-MM-yyyy")</td>
+                        <td>
+                            @(r.NextActionDate.HasValue
+                                ? r.NextActionDate.Value.ToString("dd-MM-yyyy")
+                                : "-")
+                        </td>
+                        <td>@r.NextAction</td>
+                        <td>@r.CreatedDate.ToString("dd-MM-yyyy")</td>
+                        <td>@r.OtherUsers</td>
+                        <td>@r.LeadStatus</td>
+                        <td>@r.Remarks</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="11" style="text-align:center;">
+                        No records found.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,125 @@
+﻿using SaaraMTrack.DAL;
+using SaaraMTrack.Models;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Web;
+using System.Web.Mvc;
+using Group = SaaraMTrack.Models.Group;
+
+namespace SaaraMTrack.Controllers
+{
+    public class GroupController : Controller
+    {
+        //private readonly string connStr = ConfigurationManager.ConnectionStrings["SaaraMTrackDb"].ConnectionString;
+        // GET: Group
+        public ActionResult Index()
+        {
+            List<Group> groups = new List<Group>();
+
+            using (SqlConnection con = DbHelper.GetConnectionString()) {
+                string query = "select * from Groups where IsActive=1";
+                SqlCommand cmd = new SqlCommand(query, con);
+                con.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    groups.Add(new Group
+                    {
+                        GroupId = (int)reader["GroupId"],
+                        GroupName = reader["GroupName"].ToString(),
+                        IsActive = (bool)reader["IsActive"]
+                    });
+                }
+            }
+                return View(groups);
+        }
+
+        // GET: Group/Create
+
+        public ActionResult Create()
+        {
+            return View();
+        }
+
+        // POST: Group/Create
+        [HttpPost]
+        public ActionResult Create(Group group) {
+            if (!ModelState.IsValid) { 
+                return View(group);
+            }
+
+            using (SqlConnection con = DbHelper.GetConnectionString())
+            {
+                string query = "insert into Groups (GroupName , IsActive) values (@GroupName,1)";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@GroupName", group.GroupName);
+                con.Open();
+                cmd.ExecuteNonQuery();
+
+            }
+            return RedirectToAction("Index");
+        }
+
+        // Edit - GET: Group/Edit/5
+        public ActionResult Edit(int id)
+        {
+            Group group = new Group();
+
+            using (SqlConnection con = DbHelper.GetConnectionString())
+            {
+                string query = "select * from Groups where GroupId=@GroupId";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@GroupId", id);
+                con.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+                if (reader.Read())
+                {
+                    group.GroupId = (int)reader["GroupId"];
+                    group.GroupName = reader["GroupName"].ToString();
+                }
+            }
+            return View(group);
+        }
+
+        // Edit - POST: Group/Edit/5
+        [HttpPost]
+        public ActionResult Edit(Group group)
+        {
+
+            if (!ModelState.IsValid)
+                return View(group);
+
+            using (SqlConnection con = DbHelper.GetConnectionString())
+            {
+                string query = "update Groups set GroupName=@GourpName where GroupId=@GroupId";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@GroupNAme", group.GroupName);
+                cmd.Parameters.AddWithValue("@GroupId", group.GroupId);
+                con.Open();
+                cmd.ExecuteNonQuery();
+
+            }
+                return RedirectToAction("Index");
+        }
+
+        //DELETE: Group/Delete/5
+        public ActionResult Delete(int id)
+        {
+            using(SqlConnection con = DbHelper.GetConnectionString())
+            {
+                string query = "update Groups set IsActive=0 where GroupId = @GroupId";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@GroupId", id);
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+            return RedirectToAction("Index");
+        }
+
+    }
+}

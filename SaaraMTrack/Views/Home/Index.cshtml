@@ -1,0 +1,102 @@
+﻿@model SaaraMTrack.Models.DashboardViewModel
+
+@{
+    ViewBag.Title = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="dashboard-wrapper">
+    <main class="main-content">
+
+        <!-- STATS -->
+        <div class="stats">
+            <div class="card">
+                <p>Total Leads</p>
+                <h2>@Model.TotalLeads</h2>
+            </div>
+
+            <div class="card">
+                <p>Total Activities</p>
+                <h2>@Model.TotalActivities</h2>
+            </div>
+
+            <div class="card">
+                <p>Total Transactions</p>
+                <h2>@Model.TotalTransactions</h2>
+            </div>
+        </div>
+
+        <!-- RECENT LEADS -->
+        <div class="card table-card">
+            <h4>Recent Leads</h4>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Lead Name</th>
+                        <th>Area</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var lead in Model.RecentLeads)
+                    {
+                        
+                            string statusClass = "badge-default";
+
+                            switch (lead.LeadStatus?.ToLower())
+                            {
+                                case "open":
+                                    statusClass = "badge-open";
+                                    break;
+                                case "lead - cold":
+                                    statusClass = "badge-cold";
+                                    break;
+                                case "lead - warm":
+                                    statusClass = "badge-warm";
+                                    break;
+                                case "lead - hot":
+                                case "lead - hot (demo pending)":
+                                    statusClass = "badge-hot";
+                                    break;
+                                case "demo pending":
+                                    statusClass = "badge-demo";
+                                    break;
+                                case "demo over":
+                                    statusClass = "badge-demo-over";
+                                    break;
+                                case "order":
+                                    statusClass = "badge-order";
+                                    break;
+                                case "implemented":
+                                    statusClass = "badge-implemented";
+                                    break;
+                                case "training":
+                                    statusClass = "badge-training";
+                                    break;
+                                case "will pay":
+                                    statusClass = "badge-willpay";
+                                    break;
+                            }
+                        
+
+                        <tr>
+                            <td>@lead.LeadName</td>
+                            <td>@lead.AreaName</td>
+                            <td>
+                                <span class="status-badge @statusClass">
+                                    @lead.LeadStatus
+                                </span>
+                            </td>
+                            <td>
+                                <a href="/Lead/Edit/@lead.LeadId">Edit</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</div>

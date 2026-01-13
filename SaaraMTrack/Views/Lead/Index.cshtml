@@ -1,0 +1,73 @@
+﻿@model IEnumerable<SaaraMTrack.Models.Lead>
+
+@{
+    ViewBag.Title = "Leads";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h4>Lead Details</h4>
+        <a href="/Lead/Create" class="btn-primary">+ Add Lead</a>
+    </div>
+
+    <table class="table-card">
+        <thead>
+            <tr>
+                <th>Lead Name</th>
+                <th>Area</th>
+                <th>Product</th>
+                <th>Company</th>
+                <th>Contact Person</th>
+                <th>Mobile</th>
+                <th>Email</th>
+                <th>Start Date</th>
+                <th>Status</th>
+                <th>Last Activity</th>
+                <th style="width:150px;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var lead in Model)
+                {
+                    <tr>
+                        <td>@lead.LeadName</td>
+                        <td>@lead.AreaName</td>
+                        <td>@lead.ProductName</td>
+                        <td>@lead.CompanyName</td>
+                        <td>@lead.ContactPerson</td>
+                        <td>@lead.MobileNumber</td>
+                        <td>@lead.EmailId</td>
+                        <td>@lead.StartDate.ToString("dd-MM-yyyy")</td>
+                        <td>@lead.CurrentStatus</td>
+                        <td>
+                            @(lead.LastActivityDate.HasValue
+                                ? lead.LastActivityDate.Value.ToString("dd-MM-yyyy")
+                                : "-")
+                        </td>
+
+                        <td>
+                            <a href="/Lead/Edit/@lead.LeadId">Edit</a> |
+                            <a href="/Activity/Index?leadId=@lead.LeadId">Activities</a> |
+                            <a href="/Transaction/Index?leadId=@lead.LeadId">Transactions</a> |
+                            <a href="/Lead/Delete/@lead.LeadId"
+                               onclick="return confirm('Are you sure you want to delete this lead?');">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="9" style="text-align:center;">
+                        No leads found.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

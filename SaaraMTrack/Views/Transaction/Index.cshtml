@@ -1,0 +1,52 @@
+﻿@model IEnumerable<SaaraMTrack.Models.Transaction>
+
+@{
+    ViewBag.Title = "Transactions";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h4>Transaction Details</h4>
+        <a href="/Transaction/Create?leadId=@ViewBag.LeadId" class="btn-primary">+ New Transaction</a>
+    </div>
+
+    <table class="table-card">
+        <thead>
+            <tr>
+                <th>Invoice No</th>
+                <th>Product</th>
+                <th>Tran Date</th>
+                <th>Amount (BT)</th>
+                <th>Amount (AT)</th>
+                <th>Net Amount</th>
+                <th>Paid</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var t in Model)
+                {
+                    <tr>
+                        <td>@t.InvoiceNumber</td>
+                        <td>@t.ProductName</td>
+                        <td>@t.TransactionDate.ToString("dd-MM-yyyy")</td>
+                        <td>@t.InvoiceAmountBT</td>
+                        <td>@t.InvoiceAmountAT</td>
+                        <td>@t.NetAmount</td>
+                        <td>@t.PaidAmount</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" style="text-align:center;">
+                        No transactions found.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

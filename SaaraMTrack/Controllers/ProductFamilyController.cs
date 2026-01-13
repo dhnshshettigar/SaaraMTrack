@@ -1,0 +1,123 @@
+﻿using SaaraMTrack.DAL;
+using SaaraMTrack.Models;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Security.Cryptography.X509Certificates;
+using System.Web;
+using System.Web.Mvc;
+using System.Web.UI.WebControls.WebParts;
+
+namespace SaaraMTrack.Controllers
+{
+    public class ProductFamilyController : Controller
+    {
+       // string connStr = ConfigurationManager.ConnectionStrings["SaaraMTrackDb"].ConnectionString
+        // GET: ProductFamily
+        public ActionResult Index()
+        {
+            List<ProductFamily> list = new List<ProductFamily>();
+
+            using (SqlConnection con = DbHelper.GetConnectionString())
+            {
+                con.Open();
+                string query = "Select * from ProductFamilies where IsActive=1";
+                SqlCommand cmd = new SqlCommand(query, con);
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    list.Add(new ProductFamily
+                    {
+                        ProductFamilyId = (int)reader["ProductFamilyId"],
+                        ProductFamilyName = reader["ProductFamilyName"].ToString()
+                    });
+                }
+            }
+                return View(list);
+        }
+        
+        //Get - Create
+        public ActionResult Create()
+        {
+            return View();
+        }
+
+        //Post - Create
+        [HttpPost]
+        public ActionResult Create(ProductFamily model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            using (SqlConnection con = DbHelper.GetConnectionString()) { 
+                con.Open();
+                string query = "Insert into ProductFamilies (ProductFamilyName, IsActive) values (@Name, 1)";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@Name", model.ProductFamilyName);
+                cmd.ExecuteNonQuery();
+            }
+
+                return RedirectToAction("Index");
+        }
+
+        //Post - edit
+        public ActionResult Edit(int id) {
+            ProductFamily model = new ProductFamily();
+
+            using (SqlConnection con = DbHelper.GetConnectionString())
+            {
+                con.Open();
+                string query = "Select * from ProductFamilies where ProductFamilyId=@id";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@id", id);
+
+                SqlDataReader reader = cmd.ExecuteReader();
+                if (reader.Read())
+                {
+                    model.ProductFamilyId = (int)reader["ProductFamilyId"];
+                    model.ProductFamilyName = reader["ProductFamilyName"].ToString();
+                }
+            }
+            return View(model);
+        }
+
+        //Post - edit
+        [HttpPost]
+        public ActionResult Edit(ProductFamily model) {
+
+            if (!ModelState.IsValid)
+                { return View(model); }
+
+            using (SqlConnection con = DbHelper.GetConnectionString())
+            {
+                con.Open();
+                string query = "update ProductFamilies set ProductFamilyName=@Name where ProductFamilyId=@Id";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@Name", model.ProductFamilyName);
+                cmd.Parameters.AddWithValue("@Id", model.ProductFamilyId);
+                cmd.ExecuteNonQuery();
+
+            }
+                return RedirectToAction("Index");
+        }
+
+        //Delete
+        public ActionResult Delete(int id)
+        {
+            using (SqlConnection con = DbHelper.GetConnectionString())
+            {
+                con.Open();
+                string query = "Update ProductFamilies set IsActive=0 where ProductFamilyId=@id";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@id", id);
+                cmd.ExecuteNonQuery();
+            }
+            return RedirectToAction("Index");
+        }
+    }
+}

@@ -1,0 +1,35 @@
+﻿@model IEnumerable<SaaraMTrack.Models.Group>
+@{
+    ViewBag.Title = "Group";
+}
+
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h4>Group Master</h4>
+        <a href="/Group/Create" class="btn-primary">+ Add Group</a>
+    </div>
+
+    <table class="table-card">
+        <thead>
+            <tr>
+                <th>Group Name</th>
+                <th style="width:150px;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.GroupName</td>
+                    <td>
+                        <a href="/Group/Edit/@item.GroupId">Edit</a> |
+                        <a href="/Group/Delete/@item.GroupId"
+                           onclick="return confirm('Delete this group?')">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,207 @@
+﻿* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    padding:0;
+    background: #f4f7fe;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* LAYOUT */
+.dashboard-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 240px;
+    background: #335cff;
+    color: #fff;
+    padding: 20px;
+    flex-shrink: 0;
+}
+
+.logo h4 span {
+    color: #a6b4ff;
+}
+
+.menu {
+    list-style: none;
+    padding: 0;
+    margin-top: 30px;
+}
+
+   .menu li {
+        
+        padding: 12px 15px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-bottom: 8px;
+        
+    }
+
+        .menu li:hover,
+        .menu .active {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .menu li a {
+            text-decoration:none;
+            color:white;
+        }
+
+/* MAIN */
+.main-content {
+    flex: 1;
+    padding: 25px;
+}
+
+    .main-content h3,
+    .main-content h5 {
+        margin-top: 0;
+    }
+
+
+/* TOP BAR */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.top-actions {
+    display: flex;
+    gap: 10px;
+}
+
+    .top-actions input {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+    }
+
+.btn-primary {
+    background: #335cff;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+}
+
+/* STATS */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin: 30px 0;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+}
+
+    .card p {
+        color: gray;
+    }
+
+.positive {
+    color: green;
+}
+
+.negative {
+    color: red;
+}
+
+/* TABLE */
+.table-card table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.table-card th, td {
+    padding: 12px;
+    text-align: left;
+}
+
+.table-card th {
+    color: gray;
+}
+
+.badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+    .badge.open {
+        background: #e0f4ff;
+        color: #007bff;
+    }
+
+    .badge.progress {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    color: #ffffff;
+}
+
+    /* Status colors */
+    .status-badge.badge-open {
+        background: #3498db;
+    }
+
+    .status-badge.badge-cold {
+        background: #7f8c8d;
+    }
+
+    .status-badge.badge-warm {
+        background: #e67e22;
+    }
+
+    .status-badge.badge-hot {
+        background: #e74c3c;
+    }
+
+    .status-badge.badge-demo {
+        background: #9b59b6;
+    }
+
+    .status-badge.badge-demo-over {
+        background: #1abc9c;
+    }
+
+    .status-badge.badge-order {
+        background: #27ae60;
+    }
+
+    .status-badge.badge-implemented {
+        background: #145a32;
+    }
+
+    .status-badge.badge-training {
+        background: #00acc1;
+    }
+
+    .status-badge.badge-willpay {
+        background: #f1c40f;
+        color: #000000;
+    }
+
+    .status-badge.badge-default {
+        background: #bdc3c7;
+        color: #000000;
+    }

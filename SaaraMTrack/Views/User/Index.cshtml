@@ -1,0 +1,40 @@
+﻿
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h4>User Details</h4>
+        <a href="/User/Create" class="btn-primary">+ Add User</a>
+    </div>
+
+    <table class="table-card">
+        <thead>
+            <tr>
+                <th>User Name</th>
+                <th>Group</th>
+                <th>Designation</th>
+                <th>User Type</th>
+                <th style="width:160px;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td>@u.UserName</td>
+                    <td>@u.GroupName</td>
+                    <td>@u.Designation</td>
+                    <td>@u.UserType</td>
+                    <td>
+                        <a href="/User/Edit/@u.UserId">Edit</a> |
+                        <a href="/User/Delete/@u.UserId"
+                           onclick="return confirm('Delete this user?')">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,26 @@
+﻿@model SaaraMTrack.Models.Group
+@{
+    ViewBag.Title = "Edit Group";
+}
+
+<div class="card" style="max-width:500px;">
+    <h4>Edit Group</h4>
+
+    @using (Html.BeginForm())
+    {
+        @Html.HiddenFor(m => m.GroupId)
+
+        <div class="form-group">
+            <label>Group Name</label>
+            @Html.TextBoxFor(m => m.GroupName, new
+            {
+                @class = "form-control",
+                required = "required"
+            })
+        </div>
+
+        <br />
+        <button class="btn-primary">Update</button>
+        <a href="/Group/Index" style="margin-left:10px;">Cancel</a>
+    }
+</div>

@@ -1,0 +1,35 @@
+﻿@model IEnumerable<SaaraMTrack.Models.Area>
+@{
+    ViewBag.Title = "Area";
+}
+
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h4>Area Master</h4>
+        <a href="/Area/Create" class="btn-primary">+ Add Area</a>
+    </div>
+
+    <table class="table-card">
+        <thead>
+            <tr>
+                <th>Area Name</th>
+                <th style="width:150px;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.AreaName</td>
+                    <td>
+                        <a href="/Area/Edit/@item.AreaId">Edit</a> |
+                        <a href="/Area/Delete/@item.AreaId"
+                           onclick="return confirm('Delete this area?')">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

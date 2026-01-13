@@ -1,0 +1,26 @@
+﻿@model SaaraMTrack.Models.Area
+@{
+    ViewBag.Title = "Edit Area";
+}
+
+<div class="card" style="max-width:500px;">
+    <h4>Edit Area</h4>
+
+    @using (Html.BeginForm())
+    {
+        @Html.HiddenFor(m => m.AreaId)
+
+        <div class="form-group">
+            <label>Area Name</label>
+            @Html.TextBoxFor(m => m.AreaName, new
+            {
+                @class = "form-control",
+                required = "required"
+            })
+        </div>
+
+        <br />
+        <button class="btn-primary">Update</button>
+        <a href="/Area/Index" style="margin-left:10px;">Cancel</a>
+    }
+</div>

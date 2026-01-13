@@ -1,0 +1,87 @@
+﻿@model SaaraMTrack.Models.User
+
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card" style="max-width:600px;">
+    <h4>Add User</h4>
+
+    @using (Html.BeginForm("Create", "User", FormMethod.Post, new { autocomplete = "off" }))
+    {
+        <!-- 🔒 Dummy fields to trap browser autofill -->
+        <input type="text" name="fake_username" style="display:none" />
+        <input type="password" name="fake_password" style="display:none" />
+
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="form-group">
+            <label>User Name</label>
+            <input type="text"
+                   name="UserName"
+                   class="form-control"
+                   placeholder="Enter username"
+                   autocomplete="off"
+                   autocorrect="off"
+                   autocapitalize="off"
+                   spellcheck="false"
+                   value="" />
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password"
+                   name="PasswordHash"
+                   class="form-control"
+                   placeholder="Enter password"
+                   autocomplete="new-password"
+                   value="" />
+        </div>
+
+        <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password"
+                   name="ConfirmPassword"
+                   class="form-control"
+                   placeholder="Confirm password"
+                   autocomplete="new-password"
+                   value="" />
+        </div>
+
+        <div class="form-group">
+            <label>Group</label>
+            @Html.DropDownListFor(m => m.GroupId,
+                (IEnumerable<SelectListItem>)ViewBag.Groups,
+                "-- Select Group --",
+                new { @class = "form-control", required = "required" })
+        </div>
+
+        <div class="form-group">
+            <label>Designation</label>
+            <input type="text"
+                   name="Designation"
+                   class="form-control"
+                   placeholder="Designation"
+                   autocomplete="off"
+                   value="" />
+        </div>
+
+        <div class="form-group">
+            <label>User Type</label>
+            @Html.DropDownListFor(m => m.UserType,
+                new List<SelectListItem> {
+                    new SelectListItem{ Text="Admin", Value="Admin"},
+                    new SelectListItem{ Text="Normal", Value="Normal"},
+                    new SelectListItem{ Text="Supervisor", Value="Supervisor"},
+                    new SelectListItem{ Text="Dealer", Value="Dealer"}
+                },
+                "-- Select User Type --",
+                new { @class = "form-control", required = "required" })
+        </div>
+
+        <br />
+        <button class="btn-primary">Save</button>
+        <a href="/User/Index" style="margin-left:10px;">Cancel</a>
+    }
+</div>

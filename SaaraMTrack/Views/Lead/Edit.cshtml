@@ -1,0 +1,96 @@
+﻿@model SaaraMTrack.Models.Lead
+
+@{
+    ViewBag.Title = "Edit Lead";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div style="margin-bottom:15px; padding:10px; background:#f5f5f5;">
+    <strong>Current Status:</strong> @Model.CurrentStatus <br />
+    <a href="/Activity/Index?leadId=@Model.LeadId">View Activities</a>
+    <a href="/Transaction/Index?leadId=@Model.LeadId">Transactions</a>
+</div>
+
+<div class="card">
+    <h4>Edit Lead</h4>
+
+    @using (Html.BeginForm())
+    {
+        @Html.HiddenFor(m => m.LeadId)
+
+        <div class="row">
+
+            <div class="col-md-6 form-group">
+                <label>Lead Name</label>
+                @Html.TextBoxFor(m => m.LeadName, new { @class = "form-control", required = "required" })
+            </div>
+
+            <div class="col-md-6 form-group">
+                <label>Business</label>
+                @Html.TextBoxFor(m => m.Business, new { @class = "form-control" })
+            </div>
+
+            <div class="col-md-6 form-group">
+                <label>Area</label>
+                @Html.DropDownListFor(m => m.AreaId,
+                    (IEnumerable<SelectListItem>)ViewBag.Areas,
+                    "-- Select Area --",
+                    new { @class = "form-control", required = "required" })
+            </div>
+
+            <div class="col-md-6 form-group">
+                <label>Product</label>
+                @Html.DropDownListFor(m => m.ProductId,
+                    (IEnumerable<SelectListItem>)ViewBag.Products,
+                    "-- Select Product --",
+                    new { @class = "form-control", required = "required" })
+            </div>
+
+            <div class="col-md-6 form-group">
+                <label>Start Date</label>
+                @Html.TextBoxFor(m => m.StartDate,
+                    new { @class = "form-control", type = "date", required = "required" })
+            </div>
+
+            <div class="col-md-6 form-group">
+                <label>Company Name</label>
+                @Html.TextBoxFor(m => m.CompanyName,
+                    new { @class = "form-control", required = "required" })
+            </div>
+
+            <div class="col-md-12 form-group">
+                <label>Company Address</label>
+                @Html.TextAreaFor(m => m.CompanyAddress,
+                    new { @class = "form-control", rows = 3 })
+            </div>
+
+            <div class="col-md-12 form-group">
+                <label>Contact Details</label>
+                @Html.TextAreaFor(m => m.ContactDetails,
+                    new { @class = "form-control", rows = 3 })
+            </div>
+
+            <div class="col-md-6 form-group">
+                <label>Contact Person</label>
+                @Html.TextBoxFor(m => m.ContactPerson,
+                    new { @class = "form-control" })
+            </div>
+
+            <div class="col-md-6 form-group">
+                <label>Mobile Number</label>
+                @Html.TextBoxFor(m => m.MobileNumber,
+                    new { @class = "form-control" })
+            </div>
+
+            <div class="col-md-6 form-group">
+                <label>Email ID</label>
+                @Html.TextBoxFor(m => m.EmailId,
+                    new { @class = "form-control", type = "email" })
+            </div>
+
+        </div>
+
+        <br />
+        <button class="btn-primary">Update</button>
+        <a href="/Lead/Index" style="margin-left:10px;">Cancel</a>
+    }
+</div>

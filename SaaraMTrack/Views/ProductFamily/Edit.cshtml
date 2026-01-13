@@ -1,0 +1,28 @@
+﻿@model SaaraMTrack.Models.ProductFamily
+@{
+    ViewBag.Title = "Edit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card" style="max-width:500px;">
+    <h4>Edit Product Family</h4>
+
+    @using (Html.BeginForm())
+    {
+        @Html.HiddenFor(m => m.ProductFamilyId)
+
+        <div class="form-group">
+            <label>Product Family Name</label>
+            @Html.TextBoxFor(m => m.ProductFamilyName, new
+            {
+                @class = "form-control",
+                required = "required"
+            })
+        </div>
+
+        <br />
+        <button class="btn-primary">Update</button>
+        <a href="/ProductFamily/Index" style="margin-left:10px;">Cancel</a>
+    }
+</div>
+

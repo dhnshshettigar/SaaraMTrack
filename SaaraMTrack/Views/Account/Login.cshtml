@@ -1,0 +1,180 @@
+﻿@model SaaraMTrack.Models.LoginViewModel
+@{
+    ViewBag.Title = "Login";
+    Layout = null;   // Important: full-page custom layout
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Login | Saara mTrack</title>
+
+    <!-- Bootstrap -->
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+
+    <!-- Font Awesome (for icons) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .login-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* LEFT SIDE */
+        .login-left {
+            flex: 1;
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .login-left img {
+                width: 80%;
+                max-width: 600px;
+            }
+
+        /* RIGHT SIDE */
+        .login-right {
+            flex: 1;
+            background-color: #0d6efd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .login-card {
+            background: #ffffff;
+            width: 380px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+            .login-card h2 {
+                font-weight: 700;
+                margin-bottom: 5px;
+            }
+
+            .login-card p {
+                color: #6c757d;
+                margin-bottom: 25px;
+            }
+
+        .form-control {
+            border-radius: 30px;
+            padding-left: 45px;
+            height: 45px;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #adb5bd;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .btn-login {
+            background-color: #0d6efd;
+            color: #fff;
+            border-radius: 30px;
+            height: 45px;
+            font-weight: 600;
+        }
+
+            .btn-login:hover {
+                background-color: #0b5ed7;
+            }
+
+        .forgot-link {
+            display: block;
+            margin-top: 15px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+            .forgot-link:hover {
+                text-decoration: underline;
+            }
+
+        .alert {
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+
+        <!-- LEFT ILLUSTRATION -->
+        <div class="login-left">
+            <!-- Replace with your own illustration if needed -->
+            <img src="~/Content/Images/LoginImage.png" alt="Login Illustration" />
+        </div>
+
+        <!-- RIGHT LOGIN FORM -->
+        <div class="login-right">
+            <div class="login-card">
+
+                <h2>Hello!</h2>
+                <p>Sign in to get started</p>
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger">
+                        @ViewBag.Error
+                    </div>
+                }
+
+                @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+                {
+                    <div class="form-group">
+                        <i class="fa fa-envelope input-icon"></i>
+                        @Html.TextBoxFor(m => m.UserName, new
+                   {
+                       @class = "form-control",
+                       autocomplete = "off",
+                       placeholder = "Email Address"
+                   })
+                    </div>
+
+                    <div class="form-group">
+                        <i class="fa fa-lock input-icon"></i>
+                        @Html.PasswordFor(m => m.Password, new
+                   {
+                       @class = "form-control",
+                       autocomplete = "off",
+                       placeholder = "Password"
+                   })
+                    </div>
+
+                    <button type="submit" class="btn btn-login w-100">
+                        Login
+                    </button>
+                }
+
+                <a href="#" class="forgot-link">Forgot Password</a>
+
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+﻿@model SaaraMTrack.Models.Group
+@{
+    ViewBag.Title = "Add Group";
+}
+
+<div class="card" style="max-width:500px;">
+    <h4>Add Group</h4>
+
+    @using (Html.BeginForm())
+    {
+        <div class="form-group">
+            <label>Group Name</label>
+            @Html.TextBoxFor(m => m.GroupName, new
+            {
+                @class = "form-control",
+                placeholder = "Enter group name",
+                required = "required"
+            })
+        </div>
+
+        <br />
+        <button class="btn-primary">Save</button>
+        <a href="/Group/Index" style="margin-left:10px;">Cancel</a>
+    }
+</div>

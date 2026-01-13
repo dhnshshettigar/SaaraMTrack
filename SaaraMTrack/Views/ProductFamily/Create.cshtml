@@ -1,0 +1,27 @@
+﻿@model SaaraMTrack.Models.ProductFamily
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card" style="max-width:500px;">
+    <h4>Add Product Family</h4>
+
+    @using (Html.BeginForm())
+    {
+        <div class="form-group">
+            <label>Product Family Name</label>
+            @Html.TextBoxFor(m => m.ProductFamilyName, new
+            {
+                @class = "form-control",
+                placeholder = "Enter product family name",
+                required = "required"
+            })
+        </div>
+
+        <br />
+        <button class="btn-primary">Save</button>
+        <a href="/ProductFamily/Index" style="margin-left:10px;">Cancel</a>
+    }
+</div>
+

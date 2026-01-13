@@ -1,0 +1,91 @@
+﻿@model SaaraMTrack.Models.Activity
+
+@{
+    ViewBag.Title = "New Activity";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <h4>New Activity</h4>
+
+    @using (Html.BeginForm())
+    {
+        <div class="row">
+
+            <!-- Lead Selection -->
+            <div class="col-md-12 form-group">
+                <label>Lead</label>
+                @Html.DropDownListFor(m => m.LeadId,
+                    (IEnumerable<SelectListItem>)ViewBag.Leads,
+                    "-- Select Lead --",
+                    new { @class = "form-control", required = "required" })
+            </div>
+
+            <!-- Activity Date -->
+            <div class="col-md-6 form-group">
+                <label>Activity Date</label>
+                @Html.TextBoxFor(m => m.ActivityDate,
+                    new { @class = "form-control", type = "date", required = "required" })
+            </div>
+
+            <!-- Lead Status -->
+            <div class="col-md-6 form-group">
+                <label>Lead Status</label>
+                @Html.DropDownListFor(m => m.LeadStatus,
+                    new List<SelectListItem>
+                    {
+                        new SelectListItem{ Text="Lead - Cold", Value="Lead - Cold"},
+                        new SelectListItem{ Text="Lead - Warm", Value="Lead - Warm"},
+                        new SelectListItem{ Text="Lead - Hot (Demo Pending)", Value="Lead - Hot (Demo Pending)"},
+                        new SelectListItem{ Text="Demo Over", Value="Demo Over"},
+                        new SelectListItem{ Text="Demo Version Installed", Value="Demo Version Installed"},
+                        new SelectListItem{ Text="Order", Value="Order"},
+                        new SelectListItem{ Text="Implemented", Value="Implemented"},
+                        new SelectListItem{ Text="Training", Value="Training"},
+                        new SelectListItem{ Text="Will Pay", Value="Will Pay"}
+                    },
+                    "-- Select Status --",
+                    new { @class = "form-control", required = "required" })
+            </div>
+
+            <!-- Activity Details -->
+            <div class="col-md-12 form-group">
+                <label>Details</label>
+                @Html.TextAreaFor(m => m.Details,
+                    new { @class = "form-control", rows = 3 })
+            </div>
+
+            <!-- Next Action -->
+            <div class="col-md-6 form-group">
+                <label>Next Action</label>
+                @Html.TextBoxFor(m => m.NextAction,
+                    new { @class = "form-control" })
+            </div>
+
+            <!-- Next Action Date -->
+            <div class="col-md-6 form-group">
+                <label>Next Action Date</label>
+                @Html.TextBoxFor(m => m.NextActionDate,
+                    new { @class = "form-control", type = "date" })
+            </div>
+
+            <!-- Other Users -->
+            <div class="col-md-12 form-group">
+                <label>Other Users Involved</label>
+                @Html.ListBoxFor(
+                    m => m.OtherUserIds,
+                    (IEnumerable<SelectListItem>)ViewBag.Users,
+                    new { @class = "form-control", style = "height:150px;" }
+                )
+            </div>
+
+
+
+
+        </div>
+
+        <br />
+        <button class="btn-primary">Save</button>
+        <a href="/Dashboard/Index" style="margin-left:10px;">Cancel</a>
+    }
+</div>

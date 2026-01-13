@@ -1,0 +1,36 @@
+﻿
+@model IEnumerable<SaaraMTrack.Models.ProductFamily>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h4>Product Family</h4>
+        <a href="/ProductFamily/Create" class="btn-primary">+ Add Product Family</a>
+    </div>
+
+    <table class="table-card">
+        <thead>
+            <tr>
+                <th>Product Family Name</th>
+                <th style="width:160px;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var pf in Model)
+            {
+                <tr>
+                    <td>@pf.ProductFamilyName</td>
+                    <td>
+                        <a href="/ProductFamily/Edit/@pf.ProductFamilyId">Edit</a> |
+                        <a href="/ProductFamily/Delete/@pf.ProductFamilyId"
+                           onclick="return confirm('Delete this product family?')">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+

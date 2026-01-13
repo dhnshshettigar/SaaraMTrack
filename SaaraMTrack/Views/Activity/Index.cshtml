@@ -1,0 +1,64 @@
+﻿@model IEnumerable<SaaraMTrack.Models.Activity>
+
+@{
+    ViewBag.Title = "Activities";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h4>Activities</h4>
+        <a href="/Activity/Create?leadId=@ViewBag.LeadId" class="btn-primary">+ New Activity</a>
+    </div>
+
+    <table class="table-card">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Details</th>
+                <th>Next Action</th>
+                <th>Next Action Date</th>
+                <th>Status</th>
+                <th>Created By</th>
+                <th style="width:120px;">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var a in Model)
+                {
+                    <tr>
+                        <td>@a.ActivityDate.ToString("dd-MM-yyyy")</td>
+                        <td>@a.Details</td>
+                        <td>@a.NextAction</td>
+                        <td>
+                            @(a.NextActionDate.HasValue
+                                ? a.NextActionDate.Value.ToString("dd-MM-yyyy")
+                                : "-")
+                        </td>
+                        <td>@a.LeadStatus</td>
+                        <td>@a.CreatedByName</td>
+                        <td>
+                            <a href="/Activity/Delete?id=@a.ActivityId&leadId=@ViewBag.LeadId"
+                               onclick="return confirm('Delete this activity?');">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="7" style="text-align:center;">
+                        No activities found for this lead.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <br />
+    <a href="/Lead/Index">← Back to Leads</a>
+</div>

@@ -1,0 +1,70 @@
+﻿body {
+    padding-top: 20px;
+    background-color: #c3c3c3;
+}
+
+h2 {
+    margin-bottom: 20px;
+    color : #328ab2;
+}
+
+.badge {
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    color: #ffffff; /* default text color */
+}
+
+/* Dark backgrounds – white text */
+.badge-open {
+    background: #3498db;
+}
+
+.badge-cold {
+    background: #7f8c8d;
+}
+
+.badge-warm {
+    background: #e67e22;
+}
+
+.badge-hot {
+    background: #e74c3c;
+}
+
+.badge-demo {
+    background: #9b59b6;
+}
+
+.badge-demo-over {
+    background: #1abc9c;
+}
+
+.badge-order {
+    background: #27ae60;
+}
+
+.badge-implemented {
+    background: #145a32;
+}
+
+.badge-training {
+    background: #00acc1;
+}
+
+/* Light background – DARK TEXT (important) */
+.badge-willpay {
+    background: #f1c40f;
+    color: #000000; /* 🔴 FIX */
+}
+
+.badge-default {
+    background: #bdc3c7;
+    color: #000000;
+}
+.badge {
+    background: red !important;
+    color: yellow !important;
+}
