@@ -1,4 +1,5 @@
 ﻿using SaaraMTrack.DAL;
+using SaaraMTrack.Helpers;
 using SaaraMTrack.Models;
 using System;
 using System.Collections.Generic;
@@ -16,6 +17,11 @@ namespace SaaraMTrack.Controllers
         // GET: Lead
         public ActionResult Index()
         {
+            if (Session["UserId"] == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
             List<Lead> leads = new List<Lead>();
 
             using (SqlConnection con = DbHelper.GetConnectionString())
@@ -117,6 +123,13 @@ namespace SaaraMTrack.Controllers
                 con.Open();
                 cmd.ExecuteNonQuery();
             }
+            UserLogHelper.Log(
+                (int)Session["UserId"],
+                Session["UserName"].ToString(),
+                "Add",
+                $"Lead created successfully; LeadName={model.LeadName}"
+            );
+
 
             return RedirectToAction("Index");
         }
@@ -252,6 +265,14 @@ namespace SaaraMTrack.Controllers
                 cmd.ExecuteNonQuery();
             }
 
+            UserLogHelper.Log(
+                (int)Session["UserId"],
+                Session["UserName"].ToString(),
+                "Edit",
+                $"Lead updated successfully; LeadId={model.LeadId}; LeadName={model.LeadName}"
+            );
+
+
             return RedirectToAction("Index");
         }
 
@@ -267,6 +288,12 @@ namespace SaaraMTrack.Controllers
                 con.Open();
                 cmd.ExecuteNonQuery();
             }
+            UserLogHelper.Log(
+                (int)Session["UserId"],
+                Session["UserName"].ToString(),
+                "Delete",
+                $"Lead deactivated; LeadId={id}"
+            );
 
             return RedirectToAction("Index");
         }

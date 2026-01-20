@@ -23,6 +23,17 @@ namespace SaaraMTrack.Controllers
             DateTime? nextActionDateTo,
             string leadName)
         {
+            if (Session["UserId"] == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+            int role = (int)Session["UserType"];
+            if (role != 1 && role != 2)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+
             List<ActivityReport> report = new List<ActivityReport>();
 
             using (SqlConnection con = DbHelper.GetConnectionString())

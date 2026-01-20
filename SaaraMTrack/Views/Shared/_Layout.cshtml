@@ -6,9 +6,14 @@
 
     <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
     <link href="~/Content/Site.css" rel="stylesheet" />
-    <link href="~/Content/Dashboard.css" rel="stylesheet"/>
+    <link href="~/Content/Dashboard.css" rel="stylesheet" />
 </head>
 <body>
+    @{
+        int role = Session["UserType"] != null ? (int)Session["UserType"] : 0;
+        string userName = Session["UserName"] != null ? Session["UserName"].ToString() : "";
+    }
+
     <div class="dashboard-wrapper">
 
         <!-- SIDEBAR -->
@@ -18,36 +23,59 @@
             </div>
 
             <ul class="menu">
+                <!-- Dashboard -->
                 <li>
                     <a href="/Home/Index">Overview</a>
                 </li>
-                <li>
-                    <a href="/Activity/Create">New Activity</a>
-                </li>
-                <li>
-                    <a href="/Area/Index">Area</a>
-                </li>
+
+                <!-- Leads (All roles) -->
                 <li>
                     <a href="/Lead/Index">Lead Details</a>
                 </li>
-                <li>
-                    <a href="/Product/Index">Products</a>
-                </li>
-                <li>
-                    <a href="/ProductFamily/Index">Product Family</a>
-                </li>
-                <li>
-                    <a href="/Transaction/Create">Transactions</a>
-                </li>
-                <li>
-                    <a href="/User/Index">User Details</a>
-                </li>
-                <li>
-                    <a href="/Group/Index">Group</a>
-                </li>
-                <li>
-                    <a href="/ActivityReport/Index">Reports</a>
-                </li>
+
+                <!-- New Activity (Admin, Supervisor, Normal) -->
+                @if (role == 1 || role == 2 || role == 4)
+                {
+                    <li>
+                        <a href="/Activity/Create">New Activity</a>
+                    </li>
+                }
+
+                <!-- Transactions (Admin, Supervisor, Dealer) -->
+                @if (role == 1 || role == 2 || role == 3)
+                {
+                    <li>
+                        <a href="/Transaction/Create">Transactions</a>
+                    </li>
+                }
+
+                <!-- Masters (Admin only) -->
+                @if (role == 1)
+                {
+                    <li>
+                        <a href="/Area/Index">Area</a>
+                    </li>
+                    <li>
+                        <a href="/Group/Index">Group</a>
+                    </li>
+                    <li>
+                        <a href="/ProductFamily/Index">Product Family</a>
+                    </li>
+                    <li>
+                        <a href="/Product/Index">Products</a>
+                    </li>
+                    <li>
+                        <a href="/User/Index">User Details</a>
+                    </li>
+                }
+
+                <!-- Reports (Admin, Supervisor) -->
+                @if (role == 1 || role == 2)
+                {
+                    <li>
+                        <a href="/ActivityReport/Index">Reports</a>
+                    </li>
+                }
             </ul>
         </aside>
 
@@ -58,7 +86,7 @@
             <div class="topbar">
                 <div>
                     <h5>Welcome back!</h5>
-                    <h3>Admin</h3>
+                    <h3>@userName</h3>
                 </div>
 
                 <div class="top-actions">
@@ -77,6 +105,3 @@
     <script src="~/Scripts/bootstrap.min.js"></script>
 </body>
 </html>
-
-
-

@@ -16,6 +16,16 @@ namespace SaaraMTrack.Controllers
         // GET: Product
         public ActionResult Index()
         {
+            if (Session["UserId"] == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+
             List<Product> list = new List<Product>();
 
             using (SqlConnection con = DbHelper.GetConnectionString())
@@ -52,6 +62,11 @@ namespace SaaraMTrack.Controllers
         // CREATE - GET
         public ActionResult Create()
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             LoadProductFamilies();
             return View();
         }
@@ -60,6 +75,11 @@ namespace SaaraMTrack.Controllers
         [HttpPost]
         public ActionResult Create(Product model)
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             if (!ModelState.IsValid)
             {
                 LoadProductFamilies();
@@ -94,6 +114,11 @@ namespace SaaraMTrack.Controllers
         //Edit - Get
         public ActionResult Edit(int id)
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             Product model = new Product();
 
             using (SqlConnection con = DbHelper.GetConnectionString())
@@ -125,6 +150,11 @@ namespace SaaraMTrack.Controllers
         [HttpPost]
         public ActionResult Edit(Product model)
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             if (!ModelState.IsValid)
             {
                 LoadProductFamilies();
@@ -161,6 +191,7 @@ namespace SaaraMTrack.Controllers
 
         private void LoadProductFamilies()
         {
+
             List<SelectListItem> list = new List<SelectListItem>();
 
             using (SqlConnection con = DbHelper.GetConnectionString())

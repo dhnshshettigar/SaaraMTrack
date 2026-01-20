@@ -18,6 +18,16 @@ namespace SaaraMTrack.Controllers
         // GET: Group
         public ActionResult Index()
         {
+            if (Session["UserId"] == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+
             List<Group> groups = new List<Group>();
 
             using (SqlConnection con = DbHelper.GetConnectionString()) {
@@ -43,12 +53,22 @@ namespace SaaraMTrack.Controllers
 
         public ActionResult Create()
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             return View();
         }
 
         // POST: Group/Create
         [HttpPost]
         public ActionResult Create(Group group) {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             if (!ModelState.IsValid) { 
                 return View(group);
             }
@@ -68,6 +88,11 @@ namespace SaaraMTrack.Controllers
         // Edit - GET: Group/Edit/5
         public ActionResult Edit(int id)
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             Group group = new Group();
 
             using (SqlConnection con = DbHelper.GetConnectionString())
@@ -90,6 +115,11 @@ namespace SaaraMTrack.Controllers
         [HttpPost]
         public ActionResult Edit(Group group)
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
 
             if (!ModelState.IsValid)
                 return View(group);
@@ -110,7 +140,12 @@ namespace SaaraMTrack.Controllers
         //DELETE: Group/Delete/5
         public ActionResult Delete(int id)
         {
-            using(SqlConnection con = DbHelper.GetConnectionString())
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            using (SqlConnection con = DbHelper.GetConnectionString())
             {
                 string query = "update Groups set IsActive=0 where GroupId = @GroupId";
                 SqlCommand cmd = new SqlCommand(query, con);

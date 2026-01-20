@@ -11,6 +11,11 @@ namespace SaaraMTrack.Controllers
     {
         public ActionResult Index()
         {
+            if (Session["UserId"] == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
             DashboardViewModel model = new DashboardViewModel
             {
                 RecentLeads = new List<RecentLeadViewModel>()

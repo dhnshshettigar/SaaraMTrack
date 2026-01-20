@@ -17,6 +17,16 @@ namespace SaaraMTrack.Controllers
         // GET: Area
         public ActionResult Index()
         {
+            if (Session["UserId"] == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+
             List<Area> areas = new List<Area>();
 
             using (SqlConnection con = DbHelper.GetConnectionString())
@@ -42,6 +52,11 @@ namespace SaaraMTrack.Controllers
         // GET: Area/Create
         public ActionResult Create()
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             return View();
         }
 
@@ -49,6 +64,11 @@ namespace SaaraMTrack.Controllers
         [HttpPost]
         public ActionResult Create(Area area)
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             if (!ModelState.IsValid)
             {
                 return View(area);
@@ -67,6 +87,11 @@ namespace SaaraMTrack.Controllers
         // EDIT - GET: Area/Edit/5
         public ActionResult Edit(int id)
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             Area area = null;
             using (SqlConnection con = DbHelper.GetConnectionString())
             {
@@ -91,6 +116,11 @@ namespace SaaraMTrack.Controllers
         [HttpPost]
         public ActionResult Edit(Area area)
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             if (!ModelState.IsValid)
             {
                 return View(area);
@@ -108,7 +138,12 @@ namespace SaaraMTrack.Controllers
         }
 
         //DELETE (SOFT DELETE) - GET: Area/Delete/5
-        public ActionResult Delete(int id) { 
+        public ActionResult Delete(int id) {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             using (SqlConnection con = DbHelper.GetConnectionString())
             {
                 string query = "update Areas set IsActive = 0 where AreaId = @AreaId";

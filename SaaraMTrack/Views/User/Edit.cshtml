@@ -40,10 +40,10 @@
             <label>User Type</label>
             @Html.DropDownListFor(m => m.UserType,
                 new List<SelectListItem> {
-                    new SelectListItem{ Text="Admin", Value="Admin"},
-                    new SelectListItem{ Text="Normal", Value="Normal"},
-                    new SelectListItem{ Text="Supervisor", Value="Supervisor"},
-                    new SelectListItem{ Text="Dealer", Value="Dealer"}
+                    new SelectListItem { Text = "Admin", Value = "1" },
+                    new SelectListItem { Text = "Supervisor", Value = "2" },
+                    new SelectListItem { Text = "Dealer", Value = "3" },
+                    new SelectListItem { Text = "Normal", Value = "4" }
                 },
                 new { @class = "form-control", required = "required" })
         </div>

@@ -37,6 +37,7 @@
                    placeholder="Enter password"
                    autocomplete="new-password"
                    value="" />
+            @Html.ValidationMessage("PasswordHash", "", new { @class = "text-danger" })
         </div>
 
         <div class="form-group">
@@ -47,6 +48,7 @@
                    placeholder="Confirm password"
                    autocomplete="new-password"
                    value="" />
+            @Html.ValidationMessage("ConfirmPassword", "", new { @class = "text-danger" })
         </div>
 
         <div class="form-group">
@@ -71,10 +73,10 @@
             <label>User Type</label>
             @Html.DropDownListFor(m => m.UserType,
                 new List<SelectListItem> {
-                    new SelectListItem{ Text="Admin", Value="Admin"},
-                    new SelectListItem{ Text="Normal", Value="Normal"},
-                    new SelectListItem{ Text="Supervisor", Value="Supervisor"},
-                    new SelectListItem{ Text="Dealer", Value="Dealer"}
+                    new SelectListItem{ Text="Admin", Value="1"},
+                    new SelectListItem{ Text="Supervisor", Value="2"},
+                    new SelectListItem{ Text="Dealer", Value="3"},
+                    new SelectListItem{ Text="Normal", Value="4"}
                 },
                 "-- Select User Type --",
                 new { @class = "form-control", required = "required" })

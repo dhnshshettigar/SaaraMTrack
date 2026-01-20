@@ -18,6 +18,17 @@ namespace SaaraMTrack.Controllers
         // GET: ProductFamily
         public ActionResult Index()
         {
+
+            if (Session["UserId"] == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+
             List<ProductFamily> list = new List<ProductFamily>();
 
             using (SqlConnection con = DbHelper.GetConnectionString())
@@ -42,6 +53,11 @@ namespace SaaraMTrack.Controllers
         //Get - Create
         public ActionResult Create()
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             return View();
         }
 
@@ -49,6 +65,11 @@ namespace SaaraMTrack.Controllers
         [HttpPost]
         public ActionResult Create(ProductFamily model)
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -67,6 +88,11 @@ namespace SaaraMTrack.Controllers
 
         //Post - edit
         public ActionResult Edit(int id) {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             ProductFamily model = new ProductFamily();
 
             using (SqlConnection con = DbHelper.GetConnectionString())
@@ -89,6 +115,10 @@ namespace SaaraMTrack.Controllers
         //Post - edit
         [HttpPost]
         public ActionResult Edit(ProductFamily model) {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
 
             if (!ModelState.IsValid)
                 { return View(model); }
@@ -109,6 +139,11 @@ namespace SaaraMTrack.Controllers
         //Delete
         public ActionResult Delete(int id)
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             using (SqlConnection con = DbHelper.GetConnectionString())
             {
                 con.Open();

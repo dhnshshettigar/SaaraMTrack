@@ -1,9 +1,10 @@
-﻿using System;
+﻿using SaaraMTrack.DAL;
+using SaaraMTrack.Helpers;
+using SaaraMTrack.Models;
+using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Web.Mvc;
-using SaaraMTrack.DAL;
-using SaaraMTrack.Models;
 
 namespace SaaraMTrack.Controllers
 {
@@ -12,6 +13,11 @@ namespace SaaraMTrack.Controllers
         // LIST ACTIVITIES FOR A LEAD
         public ActionResult Index(int? leadId)
         {
+            if (Session["UserId"] == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
             if (leadId == null)
             {
                 return RedirectToAction("Index", "Lead");
@@ -62,6 +68,11 @@ namespace SaaraMTrack.Controllers
         // CREATE - GET (Dashboard + Lead both supported)
         public ActionResult Create(int? leadId)
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] == 3)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             Activity model = new Activity
             {
                 ActivityDate = DateTime.Today,
@@ -84,6 +95,11 @@ namespace SaaraMTrack.Controllers
         [HttpPost]
         public ActionResult Create(Activity model)
         {
+            if (Session["UserType"] == null || (int)Session["UserType"] == 3)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             if (!ModelState.IsValid)
             {
                 LoadUsers();
@@ -137,16 +153,15 @@ namespace SaaraMTrack.Controllers
                         }
                     }
 
-                    // UPDATE LEAD STATUS
-                    //SqlCommand updateLeadCmd = new SqlCommand(
-                    //    "UPDATE Leads SET LeadStatus = @LeadStatus WHERE LeadId = @LeadId",
-                    //    con, tran);
-
-                    //updateLeadCmd.Parameters.AddWithValue("@LeadStatus", model.LeadStatus);
-                    //updateLeadCmd.Parameters.AddWithValue("@LeadId", model.LeadId);
-                    //updateLeadCmd.ExecuteNonQuery();
 
                     tran.Commit();
+                    UserLogHelper.Log(
+                        (int)Session["UserId"],
+                        Session["UserName"].ToString(),
+                        "Add",
+                        $"Activity added successfully; LeadId={model.LeadId}; Status={model.LeadStatus}"
+                    );
+
                 }
                 catch
                 {
@@ -162,6 +177,12 @@ namespace SaaraMTrack.Controllers
         // DELETE (SOFT DELETE)
         public ActionResult Delete(int id, int leadId)
         {
+            int role = (int)Session["UserType"];
+            if (role != 1 && role != 2)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             using (SqlConnection con = DbHelper.GetConnectionString())
             {
                 SqlCommand cmd = new SqlCommand(
@@ -171,6 +192,13 @@ namespace SaaraMTrack.Controllers
                 con.Open();
                 cmd.ExecuteNonQuery();
             }
+            UserLogHelper.Log(
+                (int)Session["UserId"],
+                Session["UserName"].ToString(),
+                "Delete",
+                $"Activity deleted; ActivityId={id}; LeadId={leadId}"
+            );
+
 
             return RedirectToAction("Index", new { leadId = leadId });
         }

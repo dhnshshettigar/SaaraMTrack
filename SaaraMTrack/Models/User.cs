@@ -22,7 +22,9 @@ namespace SaaraMTrack.Models
         public string GroupName { get; set; }
         public string Designation { get; set; }
         [Required]
-        public string UserType { get; set; }
+        public int UserType { get; set; }
+        public string UserTypeName { get; set; }
+
         public bool IsActive { get; set; }
 
     }

@@ -14,7 +14,18 @@ namespace SaaraMTrack.Controllers
         // GET: Transaction
         public ActionResult Index(int? leadId)
         {
-            if(leadId == null)
+            if (Session["UserId"] == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+            int role = (int)Session["UserType"];
+            if (role != 1 && role != 2 && role != 3)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+
+            if (leadId == null)
             {
                 return RedirectToAction("Index", "Lead");
             }
@@ -69,6 +80,16 @@ namespace SaaraMTrack.Controllers
         // CREATE TRANSACTION – GET
         public ActionResult Create()
         {
+            if (Session["UserId"] == null)
+            {
+                return RedirectToAction("Login", "Account");
+            }
+            int role = (int)Session["UserType"];
+            if (role != 1 && role != 2)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             Transaction model = new Transaction
             {
                 TransactionDate = DateTime.Today
@@ -82,6 +103,12 @@ namespace SaaraMTrack.Controllers
         [HttpPost]
         public ActionResult Create(Transaction model)
         {
+            int role = (int)Session["UserType"];
+            if (role != 1 && role != 2)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
             if (!ModelState.IsValid)
             {
                 LoadLeads();
