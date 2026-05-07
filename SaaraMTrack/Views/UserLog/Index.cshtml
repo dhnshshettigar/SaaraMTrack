@@ -1,0 +1,99 @@
+@model SaaraMTrack.Models.UserLogReportViewModel
+@{
+    ViewBag.Title = "User Logs";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <h4>User Logs</h4>
+
+    <!-- FILTERS -->
+    <form method="get" class="row mb-3">
+        <div class="col-md-3">
+            @Html.DropDownList(
+                "userId",
+                (IEnumerable<SelectListItem>)ViewBag.Users,
+                new { @class = "form-control" })
+        </div>
+
+        <div class="col-md-2">
+            <select name="actionType" class="form-control">
+                <option value="">All</option>
+                <option value="Login">Login</option>
+                <option value="Logout">Logout</option>
+                <option value="Add">Add</option>
+                <option value="Edit">Edit</option>
+                <option value="Delete">Delete</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <input type="date" name="fromDate" class="form-control" />
+        </div>
+
+        <div class="col-md-2">
+            <input type="date" name="toDate" class="form-control" />
+        </div>
+
+        <div class="col-md-3">
+            <button class="btn btn-primary">Refresh</button>
+        </div>
+    </form>
+    <form method="get" class="mb-2">
+        <label class="small me-2">Show</label>
+        <select name="pageSize"
+                onchange="this.form.submit()"
+                class="form-select form-select-sm d-inline-block"
+                style="width:80px;">
+            <option value="10" @(Model.PageSize == 10 ? "selected" : "")>10</option>
+            <option value="25" @(Model.PageSize == 25 ? "selected" : "")>25</option>
+            <option value="50" @(Model.PageSize == 50 ? "selected" : "")>50</option>
+        </select>
+    </form>
+
+    <!-- TABLE -->
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    @*<th>IP</th>*@
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in Model.Logs)
+                {
+                    <tr>
+                        <td>@log.UserName</td>
+                        <td>@log.ActionType</td>
+                        <td>@log.ActionDetail</td>
+                        <td>@log.TranDate.ToString("dd-MM-yyyy")</td>
+                        <td>@log.EditDate.ToString("HH:mm:ss")</td>
+                        @*<td>@log.IPAddress</td>*@
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.TotalPages > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap">
+
+            <!-- Page Info -->
+            <div class="text-muted small">
+                Page @Model.CurrentPage of @Model.TotalPages
+            </div>
+
+            <!-- Pagination -->
+            <nav>
+                @Html.Partial("_Pagination", Model)
+            </nav>
+
+        </div>
+    }
+
+</div>

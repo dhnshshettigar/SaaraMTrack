@@ -1,0 +1,51 @@
+@model dynamic
+
+@{
+    int totalPages = Model.TotalPages;
+    int currentPage = Model.CurrentPage;
+
+    int maxPagesToShow = 5;
+    int startPage = Math.Max(1, currentPage - maxPagesToShow / 2);
+    int endPage = Math.Min(totalPages, startPage + maxPagesToShow - 1);
+
+    if (endPage - startPage + 1 < maxPagesToShow)
+    {
+        startPage = Math.Max(1, endPage - maxPagesToShow + 1);
+    }
+
+    Func<int, string> generateUrl = (int page) =>
+    {
+        var nvc = HttpUtility.ParseQueryString(Request.QueryString.ToString());
+        nvc.Set("page", page.ToString());
+        var path = Request.Path;
+        var qs = nvc.ToString();
+        return qs.Length > 0 ? path + "?" + qs : path;
+    };
+}
+
+<ul class="pagination pagination-sm mb-0">
+    @if (startPage > 1)
+    {
+        <li class="page-item"><a class="page-link" href="@generateUrl(1)">1</a></li>
+        if (startPage > 2)
+        {
+            <li class="page-item disabled d-none d-sm-block"><span class="page-link">...</span></li>
+        }
+    }
+
+    @for (int i = startPage; i <= endPage; i++)
+    {
+        <li class="page-item @(i == currentPage ? "active" : "")">
+            <a class="page-link" href="@generateUrl(i)">@i</a>
+        </li>
+    }
+
+    @if (endPage < totalPages)
+    {
+        if (endPage < totalPages - 1)
+        {
+            <li class="page-item disabled d-none d-sm-block"><span class="page-link">...</span></li>
+        }
+        <li class="page-item"><a class="page-link" href="@generateUrl(totalPages)">@totalPages</a></li>
+    }
+</ul>

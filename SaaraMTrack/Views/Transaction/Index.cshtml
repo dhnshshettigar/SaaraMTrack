@@ -3,50 +3,181 @@
 @{
     ViewBag.Title = "Transactions";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    int role = Session["UserType"] != null ? (int)Session["UserType"] : 0;
 }
 
 <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h4>Transaction Details</h4>
-        <a href="/Transaction/Create?leadId=@ViewBag.LeadId" class="btn-primary">+ New Transaction</a>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Transaction Details</h4>
+        @if (ViewBag.IsTransactionAllowed != null && (bool)ViewBag.IsTransactionAllowed)
+        {
+            <a href="/Transaction/Create?leadId=@ViewBag.LeadId&lockLead=true" class="btn btn-primary btn-sm">
+                + New Transaction
+            </a>
+        }
+        else
+        {
+            <span class="btn btn-secondary btn-sm btn-disabled" title="Transactions are available after the lead is marked Won or Implemented">
+                + New Transaction
+            </span>
+        }
     </div>
 
-    <table class="table-card">
-        <thead>
-            <tr>
-                <th>Invoice No</th>
-                <th>Product</th>
-                <th>Tran Date</th>
-                <th>Amount (BT)</th>
-                <th>Amount (AT)</th>
-                <th>Net Amount</th>
-                <th>Paid</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model != null && Model.Any())
-            {
-                foreach (var t in Model)
+    @if (ViewBag.IsTransactionAllowed != null && !(bool)ViewBag.IsTransactionAllowed)
+    {
+        <div class="alert alert-warning">
+            Transactions are available after the lead is marked Won or Implemented.
+        </div>
+    }
+
+    <div class="d-flex flex-wrap gap-3 mb-3">
+        <div><strong>Total Payable:</strong> @String.Format("{0:0.00}", ViewBag.TotalPayable)</div>
+        <div><strong>Total Paid:</strong> @String.Format("{0:0.00}", ViewBag.TotalPaid)</div>
+        <div><strong>Balance:</strong> @String.Format("{0:0.00}", ViewBag.BalanceAmount)</div>
+    </div>
+
+    <div class="table-responsive data-table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Product</th>
+                    <th>Tran Date</th>
+                    <th>Product Price</th>
+                    <th>Tax</th>
+                    <th>Total Payable</th>
+                    <th>Advance Paid</th>
+                    <th>Payment Type</th>
+                    <th>Payment Mode</th>
+                    <th>Payment Reference</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var t in Model)
+                    {
+                        <tr>
+                            <td>@t.ProductName</td>
+                            <td>@t.TransactionDate.ToString("dd-MM-yyyy")</td>
+                            <td>@t.ProductPrice</td>
+                            <td>@t.TaxAmount</td>
+                            <td>@t.TotalPayable</td>
+                            <td>@t.AdvancePaid</td>
+                            <td>@t.PaymentType</td>
+                            <td>@t.PaymentMode</td>
+                            <td>@t.PaymentReferenceNumber</td>
+                            <td class="action-cell text-nowrap text-end">
+                                <div class="action-menu">
+                                    <button type="button" class="action-menu-toggle" aria-label="Open actions">
+                                        <span class="action-dots">&#8942;</span>
+                                    </button>
+                                    <div class="action-menu-items">
+                                        <a href="/Transaction/Edit?id=@t.TransactionId&leadId=@ViewBag.LeadId" class="action-menu-item">
+                                            <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                                <path d="M12 20h9" />
+                                                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                                            </svg>
+                                            Edit
+                                        </a>
+                                        @if (role == 1 || role == 2)
+                                        {
+                                            <form method="post" action="/Transaction/Delete" style="display:inline;" onsubmit="return confirm('Delete this transaction?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@t.TransactionId" />
+                                                <input type="hidden" name="leadId" value="@ViewBag.LeadId" />
+                                                <button type="submit" class="action-menu-item text-danger" style="border:none; background:none; width:100%; text-align:left; padding: 8px 16px; cursor: pointer;">
+                                                    <svg viewBox="0 0 24 24" class="action-menu-icon" stroke="currentColor" stroke-width="2" fill="none">
+                                                        <polyline points="3 6 5 6 21 6" />
+                                                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                                                        <path d="M10 11v6" />
+                                                        <path d="M14 11v6" />
+                                                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                                                    </svg>
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        }
+                                        <a href="/Transaction/DownloadReceipt?id=@t.TransactionId" class="action-menu-item">
+                                            <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                                <path d="M12 3v12" />
+                                                <path d="M8 11l4 4 4-4" />
+                                                <path d="M4 17h16" />
+                                            </svg>
+                                            Download Receipt
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
                 {
                     <tr>
-                        <td>@t.InvoiceNumber</td>
-                        <td>@t.ProductName</td>
-                        <td>@t.TransactionDate.ToString("dd-MM-yyyy")</td>
-                        <td>@t.InvoiceAmountBT</td>
-                        <td>@t.InvoiceAmountAT</td>
-                        <td>@t.NetAmount</td>
-                        <td>@t.PaidAmount</td>
+                        <td colspan="10" class="text-center text-muted">
+                            No transactions found.
+                        </td>
                     </tr>
                 }
-            }
-            else
+            </tbody>
+        </table>
+    </div>
+
+    <!-- MOBILE CARDS -->
+    <div class="mobile-data-list">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var t in Model)
             {
-                <tr>
-                    <td colspan="7" style="text-align:center;">
-                        No transactions found.
-                    </td>
-                </tr>
+                <div class="mobile-data-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">@t.ProductName</h3>
+                            <div class="card-subtitle">@t.TransactionDate.ToString("dd-MM-yyyy")</div>
+                        </div>
+                        <span class="status-badge badge-order">&#8377;@t.AdvancePaid</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="data-row">
+                            <span class="data-label">Total Payable</span>
+                            <span class="data-value">&#8377;@t.TotalPayable</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Tax</span>
+                            <span class="data-value">&#8377;@t.TaxAmount</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Type & Mode</span>
+                            <span class="data-value">@t.PaymentType - @t.PaymentMode</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Ref</span>
+                            <span class="data-value">@(string.IsNullOrEmpty(t.PaymentReferenceNumber) ? "-" : t.PaymentReferenceNumber)</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a href="/Transaction/Edit?id=@t.TransactionId&leadId=@ViewBag.LeadId" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a href="/Transaction/DownloadReceipt?id=@t.TransactionId" class="btn btn-sm btn-outline-primary">Receipt</a>
+                        @if (role == 1 || role == 2)
+                        {
+                            <form method="post" action="/Transaction/Delete" style="display:inline;" onsubmit="return confirm('Delete this transaction?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@t.TransactionId" />
+                                <input type="hidden" name="leadId" value="@ViewBag.LeadId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        }
+                    </div>
+                </div>
             }
-        </tbody>
-    </table>
+        }
+        else
+        {
+            <div class="text-center text-muted">No transactions found.</div>
+        }
+    </div>
+
+    <br />
+    <a href="/Lead/Index">← Back to Leads</a>
 </div>

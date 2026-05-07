@@ -21,10 +21,12 @@ namespace SaaraMTrack.Models
         public int CreatedBy { get; set; }
         public DateTime CreatedDate { get; set; }
         public bool IsActive { get; set; }
+        public string Images { get; set; }
         /* UI / Display helpers */
         public string LeadName { get; set; }
         public string CreatedByName { get; set; }
         /* Other users involved */
         public List<int> OtherUserIds { get; set; }
+        public HttpPostedFileBase[] ImageFiles { get; set; }
     }
 }

@@ -12,37 +12,47 @@ namespace SaaraMTrack.Controllers
 {
     public class ProductController : Controller
     {
-       // string connStr = ConfigurationManager.ConnectionStrings["SaaraMTrackDb"].ConnectionString;
         // GET: Product
-        public ActionResult Index()
+        public ActionResult Index(int page = 1, int pageSize = 10)
         {
             if (Session["UserId"] == null)
             {
                 return RedirectToAction("Login", "Account");
             }
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
 
-
-            List<Product> list = new List<Product>();
+            var model = new PagedResult<Product>
+            {
+                CurrentPage = page,
+                PageSize = pageSize
+            };
 
             using (SqlConnection con = DbHelper.GetConnectionString())
             {
+                string countQuery = "SELECT COUNT(*) FROM Products WHERE IsActive = 1";
+                SqlCommand countCmd = new SqlCommand(countQuery, con);
+                con.Open();
+                model.TotalRecords = Convert.ToInt32(countCmd.ExecuteScalar());
+
                 string query = @"
             SELECT P.*, PF.ProductFamilyName
             FROM Products P
             JOIN ProductFamilies PF ON P.ProductFamilyId = PF.ProductFamilyId
-            WHERE P.IsActive = 1";
+            WHERE P.IsActive = 1
+            ORDER BY P.ProductName
+            OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY";
 
                 SqlCommand cmd = new SqlCommand(query, con);
-                con.Open();
+                cmd.Parameters.AddWithValue("@Offset", (page - 1) * pageSize);
+                cmd.Parameters.AddWithValue("@PageSize", pageSize);
                 SqlDataReader dr = cmd.ExecuteReader();
 
                 while (dr.Read())
                 {
-                    list.Add(new Product
+                    model.Items.Add(new Product
                     {
                         ProductId = Convert.ToInt32(dr["ProductId"]),
                         ProductName = dr["ProductName"].ToString(),
@@ -56,13 +66,13 @@ namespace SaaraMTrack.Controllers
                 }
             }
 
-            return View(list);
+            return View(model);
         }
 
         // CREATE - GET
         public ActionResult Create()
         {
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
@@ -73,9 +83,10 @@ namespace SaaraMTrack.Controllers
 
         //Create - post
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Create(Product model)
         {
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
@@ -114,7 +125,7 @@ namespace SaaraMTrack.Controllers
         //Edit - Get
         public ActionResult Edit(int id)
         {
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
@@ -148,9 +159,10 @@ namespace SaaraMTrack.Controllers
 
         //Edit - post
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Edit(Product model)
         {
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
@@ -182,6 +194,28 @@ namespace SaaraMTrack.Controllers
                 cmd.Parameters.AddWithValue("@Box", model.BoxPriceBt);
                 cmd.Parameters.AddWithValue("@Id", model.ProductId);
 
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+
+            return RedirectToAction("Index");
+        }
+
+        // DELETE (SOFT DELETE)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Delete(int id)
+        {
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            using (SqlConnection con = DbHelper.GetConnectionString())
+            {
+                string query = "UPDATE Products SET IsActive = 0 WHERE ProductId = @Id";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@Id", id);
                 con.Open();
                 cmd.ExecuteNonQuery();
             }

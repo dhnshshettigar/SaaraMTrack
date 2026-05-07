@@ -7,6 +7,7 @@ using System.Configuration;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Web;
 using System.Web.Mvc;
 
@@ -15,7 +16,7 @@ namespace SaaraMTrack.Controllers
     public class UserController : Controller
     {
         // GET: User
-        public ActionResult Index()
+        public ActionResult Index(int page = 1, int pageSize = 10)
         {
             if (Session["UserId"] == null)
             {
@@ -26,18 +27,28 @@ namespace SaaraMTrack.Controllers
                 return RedirectToAction("Index", "Home");
             }
 
-            List<User> users = new List<User>();
+            var model = new PagedResult<User>
+            {
+                CurrentPage = page,
+                PageSize = pageSize
+            };
 
             using (SqlConnection con = DbHelper.GetConnectionString())
             {
-                string query = "select u.* , g.GroupName from Users u left join Groups g on u.GroupId = g.GroupId where u.IsActive = 1";
-                SqlCommand cmd = new SqlCommand(query, con);
+                string countQuery = "select count(*) from Users where IsActive = 1";
+                SqlCommand countCmd = new SqlCommand(countQuery, con);
                 con.Open();
+                model.TotalRecords = Convert.ToInt32(countCmd.ExecuteScalar());
+
+                string query = "select u.* , g.GroupName from Users u left join Groups g on u.GroupId = g.GroupId where u.IsActive = 1 ORDER BY u.UserName OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@Offset", (page - 1) * pageSize);
+                cmd.Parameters.AddWithValue("@PageSize", pageSize);
                 SqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
                 {
-                    users.Add(new Models.User
+                    model.Items.Add(new Models.User
                     {
                         UserId = (int)reader["UserId"],
                         UserName = reader["UserName"].ToString(),
@@ -47,7 +58,7 @@ namespace SaaraMTrack.Controllers
                     });
                 }
             }
-            return View(users);
+            return View(model);
         }
         private string GetUserTypeName(int userType)
         {
@@ -77,6 +88,7 @@ namespace SaaraMTrack.Controllers
 
         // POST: User/Create
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Create(User user)
         {
             if (Session["UserType"] == null || (int)Session["UserType"] != 1)
@@ -162,6 +174,7 @@ namespace SaaraMTrack.Controllers
 
         // Edit - post
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Edit(User user)
         {
             if (Session["UserType"] == null || (int)Session["UserType"] != 1)
@@ -185,6 +198,8 @@ namespace SaaraMTrack.Controllers
             return RedirectToAction("Index");
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Delete(int id)
         {
             if (Session["UserType"] == null || (int)Session["UserType"] != 1)
@@ -224,6 +239,58 @@ namespace SaaraMTrack.Controllers
             }
 
             ViewBag.Groups = groups;
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ResetPassword(int id)
+        {
+            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            string tempPassword = GenerateTemporaryPassword(8);
+            string salt = PasswordHelper.GenerateSalt();
+            string hash = PasswordHelper.Hash(tempPassword, salt);
+
+            using (SqlConnection con = DbHelper.GetConnectionString())
+            {
+                string query = "UPDATE Users SET PasswordHash=@Hash, PasswordSalt=@Salt WHERE UserId=@UserId";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@Hash", hash);
+                cmd.Parameters.AddWithValue("@Salt", salt);
+                cmd.Parameters.AddWithValue("@UserId", id);
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+
+            UserLogHelper.Log(
+                (int)Session["UserId"],
+                Session["UserName"].ToString(),
+                "ResetPassword",
+                $"Password reset by admin for UserId={id}"
+            );
+
+            TempData["ResetPasswordInfo"] = tempPassword;
+            TempData["ResetPasswordUserId"] = id;
+            return RedirectToAction("Index");
+        }
+
+        private string GenerateTemporaryPassword(int length)
+        {
+            const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#";
+            char[] result = new char[length];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                byte[] data = new byte[length];
+                rng.GetBytes(data);
+                for (int i = 0; i < length; i++)
+                {
+                    result[i] = chars[data[i] % chars.Length];
+                }
+            }
+            return new string(result);
         }
     }
 

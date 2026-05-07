@@ -9,19 +9,22 @@
 
     @using (Html.BeginForm())
     {
-        <div class="form-group">
-            <label>Product Family Name</label>
+        @Html.AntiForgeryToken()
+        <div class="form-group floating-field">
             @Html.TextBoxFor(m => m.ProductFamilyName, new
             {
                 @class = "form-control",
-                placeholder = "Enter product family name",
+                placeholder = " ",
                 required = "required"
             })
+            <label>Product Family Name</label>
         </div>
 
         <br />
-        <button class="btn-primary">Save</button>
-        <a href="/ProductFamily/Index" style="margin-left:10px;">Cancel</a>
+        <div class="form-actions">
+            <button class="btn-primary">Save</button>
+            <a href="/ProductFamily/Index" class="btn-cancel">Cancel</a>
+        </div>
     }
 </div>
 

@@ -10,47 +10,49 @@
 
     @using (Html.BeginForm())
     {
+        @Html.AntiForgeryToken()
         @Html.HiddenFor(m => m.ProductId)
 
-        <div class="form-group">
-            <label>Product Name</label>
+        <div class="form-group floating-field">
             @Html.TextBoxFor(m => m.ProductName,
-                new { @class = "form-control", required = "required" })
+                new { @class = "form-control", required = "required", placeholder = " " })
+            <label>Product Name</label>
         </div>
 
-        <div class="form-group">
-            <label>Product Family</label>
+        <div class="form-group floating-field">
             @Html.DropDownListFor(m => m.ProductFamilyId,
                 (IEnumerable<SelectListItem>)ViewBag.ProductFamilies,
                 new { @class = "form-control", required = "required" })
+            <label>Product Family</label>
         </div>
 
-        <div class="form-group">
-            <label>Description</label>
+        <div class="form-group floating-field">
             @Html.TextAreaFor(m => m.Description,
-                new { @class = "form-control", rows = 3 })
+                new { @class = "form-control", rows = 3, placeholder = " " })
+            <label>Description</label>
         </div>
 
-        <div class="form-group">
-            <label>Dealer Price (Before Tax)</label>
+        <div class="form-group floating-field">
             @Html.TextBoxFor(m => m.DealerPriceBt,
-                new { @class = "form-control", type = "number", step = "0.01", required = "required" })
+                new { @class = "form-control", type = "number", step = "0.01", required = "required", placeholder = " " })
+            <label>Dealer Price (Before Tax)</label>
         </div>
 
-        <div class="form-group">
-            <label>End User Price (Before Tax)</label>
+        <div class="form-group floating-field">
             @Html.TextBoxFor(m => m.EndUserPriceBt,
-                new { @class = "form-control", type = "number", step = "0.01", required = "required" })
+                new { @class = "form-control", type = "number", step = "0.01", required = "required", placeholder = " " })
+            <label>End User Price (Before Tax)</label>
         </div>
 
-        <div class="form-group">
-            <label>Box Price (Before Tax)</label>
+        <div class="form-group floating-field">
             @Html.TextBoxFor(m => m.BoxPriceBt,
-                new { @class = "form-control", type = "number", step = "0.01", required = "required" })
+                new { @class = "form-control", type = "number", step = "0.01", required = "required", placeholder = " " })
+            <label>Box Price (Before Tax)</label>
         </div>
 
-        <br />
-        <button class="btn-primary">Update</button>
-        <a href="/Product/Index" style="margin-left:10px;">Cancel</a>
+        <div class="form-actions">
+            <button class="btn-primary">Update</button>
+            <a href="/Product/Index" class="btn-cancel">Cancel</a>
+        </div>
     }
 </div>

@@ -8,19 +8,23 @@
 
     @using (Html.BeginForm())
     {
+        @Html.AntiForgeryToken()
         @Html.HiddenFor(m => m.GroupId)
 
-        <div class="form-group">
-            <label>Group Name</label>
+        <div class="form-group floating-field">
             @Html.TextBoxFor(m => m.GroupName, new
             {
                 @class = "form-control",
-                required = "required"
+                required = "required",
+                placeholder = " "
             })
+            <label>Group Name</label>
         </div>
 
         <br />
-        <button class="btn-primary">Update</button>
-        <a href="/Group/Index" style="margin-left:10px;">Cancel</a>
+        <div class="form-actions">
+            <button class="btn-primary">Update</button>
+            <a href="/Group/Index" class="btn-cancel">Cancel</a>
+        </div>
     }
 </div>

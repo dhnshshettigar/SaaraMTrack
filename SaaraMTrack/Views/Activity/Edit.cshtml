@@ -1,0 +1,348 @@
+@model SaaraMTrack.Models.Activity
+
+@{
+    ViewBag.Title = "Edit Activity";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card">
+    <h4>Edit Activity</h4>
+
+    @using (Html.BeginForm("Edit", "Activity", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.ActivityId)
+        @Html.HiddenFor(m => m.Images)
+        <input type="hidden" id="deletedImages" name="DeletedImages" value="" />
+
+        <div class="row">
+
+            <!-- Lead Selection -->
+            <div class="col-md-12 form-group floating-field">
+                @Html.DropDownListFor(m => m.LeadId,
+                    (IEnumerable<SelectListItem>)ViewBag.Leads,
+                    "-- Select Lead --",
+                    new { @class = "form-control", required = "required" })
+                <label>Lead</label>
+            </div>
+
+            <!-- Activity Date -->
+            <div class="col-md-6 form-group floating-field">
+                @Html.TextBoxFor(m => m.ActivityDate,
+                    new { @class = "form-control", type = "date", required = "required", placeholder = " " })
+                <label>Activity Date</label>
+            </div>
+
+            <!-- Lead Status -->
+            <div class="col-md-6 form-group floating-field">
+                @Html.DropDownListFor(m => m.LeadStatus,
+                    (IEnumerable<SelectListItem>)ViewBag.LeadStatuses,
+                    "-- Select Status --",
+                    new { @class = "form-control", required = "required" })
+                <label>Lead Status</label>
+            </div>
+
+            <!-- Activity Details -->
+            <div class="col-md-12 form-group floating-field">
+                @Html.TextAreaFor(m => m.Details,
+                    new { @class = "form-control", rows = 3, placeholder = " " })
+                <label>Customer Notes</label>
+            </div>
+
+            <!-- Existing Images -->
+            @if (!string.IsNullOrEmpty(Model.Images))
+            {
+                <div class="col-md-12 form-group">
+                    <label>Existing Images</label>
+                    <div class="existing-images-grid" id="existingImagesGrid">
+                        @foreach (var img in Model.Images.Split(','))
+                        {
+                            if (!string.IsNullOrWhiteSpace(img))
+                            {
+                                <div class="existing-image-item" data-filename="@img.Trim()">
+                                    <img src="@Url.Content("~/Uploads/ActivityImages/" + img.Trim())" alt="Activity Image" />
+                                    <button type="button" class="existing-image-remove" onclick="removeExistingImage(this, '@img.Trim()')" title="Remove image">
+                                        &times;
+                                    </button>
+                                    <div class="existing-image-name">@img.Trim()</div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Image Upload -->
+            <div class="col-md-12 form-group">
+                <label>Add More Images</label>
+                <input type="file" id="imageUploadInput" name="ImageFiles" class="form-control" accept="image/*" multiple onchange="previewNewImages(event)" />
+                <small class="form-text text-muted">You can select multiple images (JPG, PNG, GIF)</small>
+            </div>
+
+            <!-- New Images Preview -->
+            <div class="col-md-12 form-group" id="newImagePreviewContainer" style="display: none;">
+                <label>New Images to Upload</label>
+                <div id="newImagePreviewGrid" class="image-preview-grid"></div>
+            </div>
+
+            <!-- Next Action -->
+            <div class="col-md-6 form-group floating-field">
+                @Html.TextBoxFor(m => m.NextAction,
+                    new { @class = "form-control", placeholder = " " })
+                <label>Next Action</label>
+            </div>
+
+            <!-- Next Action Date -->
+            <div class="col-md-6 form-group floating-field">
+                @Html.TextBoxFor(m => m.NextActionDate,
+                    new { @class = "form-control", type = "date", placeholder = " " })
+                <label>Next Action Date</label>
+            </div>
+
+            <!-- Other Users -->
+            <div class="col-md-12 form-group">
+                <label>Other Users Involved</label>
+                @Html.ListBoxFor(
+                    m => m.OtherUserIds,
+                    (IEnumerable<SelectListItem>)ViewBag.Users,
+                    new { @class = "form-control", style = "height:150px;" }
+                )
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button class="btn-primary">Update</button>
+            <a href="/Activity/Index?leadId=@(ViewBag.LeadId ?? Model.LeadId)" class="btn-cancel">Cancel</a>
+        </div>
+    }
+</div>
+
+<style>
+    .existing-images-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 10px;
+    }
+
+    .existing-image-item {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        background: #f8f9fa;
+        transition: all 0.3s;
+    }
+
+    .existing-image-item.removing {
+        opacity: 0.3;
+        transform: scale(0.95);
+    }
+
+    .existing-image-item img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .existing-image-remove {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: rgba(220, 53, 69, 0.9);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 1;
+        transition: all 0.2s;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .existing-image-remove:hover {
+        background: rgba(220, 53, 69, 1);
+        transform: scale(1.1);
+    }
+
+    .existing-image-name {
+        padding: 8px;
+        font-size: 11px;
+        color: #666;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .image-preview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 10px;
+    }
+
+    .image-preview-item {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        background: #f8f9fa;
+    }
+
+    .image-preview-item img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .image-preview-remove {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: rgba(220, 53, 69, 0.9);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 1;
+        transition: all 0.2s;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 2);
+    }
+
+    .image-preview-remove:hover {
+        background: rgba(220, 53, 69, 1);
+        transform: scale(1.1);
+    }
+
+    .image-preview-name {
+        padding: 8px;
+        font-size: 12px;
+        color: #666;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
+
+<script>
+    var deletedImages = [];
+    var selectedNewFiles = [];
+
+    function removeExistingImage(button, filename) {
+        if (confirm('Are you sure you want to remove this image?')) {
+            // Add to deleted list
+            deletedImages.push(filename);
+            document.getElementById('deletedImages').value = deletedImages.join(',');
+            
+            // Mark item as removing and fade out
+            var item = button.closest('.existing-image-item');
+            item.classList.add('removing');
+            
+            // Remove after animation
+            setTimeout(function() {
+                item.remove();
+                
+                // Hide container if no more images
+                var grid = document.getElementById('existingImagesGrid');
+                if (grid.children.length === 0) {
+                    grid.closest('.form-group').style.display = 'none';
+                }
+            }, 300);
+        }
+    }
+
+    function previewNewImages(event) {
+        var files = event.target.files;
+        var previewContainer = document.getElementById('newImagePreviewContainer');
+        var previewGrid = document.getElementById('newImagePreviewGrid');
+
+        // Add new files to selectedNewFiles array
+        for (var i = 0; i < files.length; i++) {
+            selectedNewFiles.push(files[i]);
+        }
+
+        // Clear and rebuild preview
+        previewGrid.innerHTML = '';
+        
+        if (selectedNewFiles.length > 0) {
+            previewContainer.style.display = 'block';
+            
+            selectedNewFiles.forEach(function(file, index) {
+                var reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    var itemDiv = document.createElement('div');
+                    itemDiv.className = 'image-preview-item';
+                    itemDiv.setAttribute('data-index', index);
+                    
+                    itemDiv.innerHTML = 
+                        '<img src="' + e.target.result + '" alt="Preview">' +
+                        '<button type="button" class="image-preview-remove" onclick="removeNewPreviewImage(' + index + ')">&times;</button>' +
+                        '<div class="image-preview-name">' + file.name + '</div>';
+                    
+                    previewGrid.appendChild(itemDiv);
+                };
+                
+                reader.readAsDataURL(file);
+            });
+        } else {
+            previewContainer.style.display = 'none';
+        }
+    }
+
+    function removeNewPreviewImage(index) {
+        // Remove file from array
+        selectedNewFiles.splice(index, 1);
+        
+        // Update file input with remaining files
+        var dt = new DataTransfer();
+        selectedNewFiles.forEach(function(file) {
+            dt.items.add(file);
+        });
+        document.getElementById('imageUploadInput').files = dt.files;
+        
+        // Rebuild preview
+        var previewGrid = document.getElementById('newImagePreviewGrid');
+        var previewContainer = document.getElementById('newImagePreviewContainer');
+        previewGrid.innerHTML = '';
+        
+        if (selectedNewFiles.length > 0) {
+            selectedNewFiles.forEach(function(file, idx) {
+                var reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    var itemDiv = document.createElement('div');
+                    itemDiv.className = 'image-preview-item';
+                    itemDiv.setAttribute('data-index', idx);
+                    
+                    itemDiv.innerHTML = 
+                        '<img src="' + e.target.result + '" alt="Preview">' +
+                        '<button type="button" class="image-preview-remove" onclick="removeNewPreviewImage(' + idx + ')">&times;</button>' +
+                        '<div class="image-preview-name">' + file.name + '</div>';
+                    
+                    previewGrid.appendChild(itemDiv);
+                };
+                
+                reader.readAsDataURL(file);
+            });
+        } else {
+            previewContainer.style.display = 'none';
+        }
+    }
+</script>

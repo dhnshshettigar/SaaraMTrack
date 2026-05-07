@@ -31,5 +31,14 @@ namespace SaaraMTrack.Models
 
         // Display-only
         public string ProductFamilyName { get; set; }
+
+        // Tax calculation constants (18% GST)
+        private const decimal CgstRate = 0.09m;
+        private const decimal SgstRate = 0.09m;
+        private const decimal IgstRate = 0.18m;
+
+        // Only End User Price needs tax calculations
+        public decimal EndUserPriceWithCgstSgst => EndUserPriceBt + (EndUserPriceBt * (CgstRate + SgstRate));
+        public decimal EndUserPriceWithIgst => EndUserPriceBt + (EndUserPriceBt * IgstRate);
     }
 }

@@ -8,65 +8,79 @@
 <div class="card">
     <h4>New Activity</h4>
 
-    @using (Html.BeginForm())
+    @using (Html.BeginForm("Create", "Activity", FormMethod.Post, new { enctype = "multipart/form-data" }))
     {
+        @Html.AntiForgeryToken()
         <div class="row">
 
             <!-- Lead Selection -->
-            <div class="col-md-12 form-group">
+            <div class="col-md-12 form-group floating-field">
+                @if (Model.LeadId > 0)
+                {
+                    @Html.DropDownListFor(m => m.LeadId,
+                        (IEnumerable<SelectListItem>)ViewBag.Leads,
+                        "-- Select Lead --",
+                        new { @class = "form-control", required = "required", disabled = "disabled" })
+                    @Html.HiddenFor(m => m.LeadId)
+                }
+                else
+                {
+                    @Html.DropDownListFor(m => m.LeadId,
+                        (IEnumerable<SelectListItem>)ViewBag.Leads,
+                        "-- Select Lead --",
+                        new { @class = "form-control", required = "required" })
+                }
                 <label>Lead</label>
-                @Html.DropDownListFor(m => m.LeadId,
-                    (IEnumerable<SelectListItem>)ViewBag.Leads,
-                    "-- Select Lead --",
-                    new { @class = "form-control", required = "required" })
             </div>
 
             <!-- Activity Date -->
-            <div class="col-md-6 form-group">
-                <label>Activity Date</label>
+            <div class="col-md-6 form-group floating-field">
                 @Html.TextBoxFor(m => m.ActivityDate,
-                    new { @class = "form-control", type = "date", required = "required" })
+                    new { @class = "form-control", type = "date", required = "required", placeholder = " " })
+                <label>Activity Date</label>
             </div>
 
             <!-- Lead Status -->
-            <div class="col-md-6 form-group">
-                <label>Lead Status</label>
+            <div class="col-md-6 form-group floating-field">
                 @Html.DropDownListFor(m => m.LeadStatus,
-                    new List<SelectListItem>
-                    {
-                        new SelectListItem{ Text="Lead - Cold", Value="Lead - Cold"},
-                        new SelectListItem{ Text="Lead - Warm", Value="Lead - Warm"},
-                        new SelectListItem{ Text="Lead - Hot (Demo Pending)", Value="Lead - Hot (Demo Pending)"},
-                        new SelectListItem{ Text="Demo Over", Value="Demo Over"},
-                        new SelectListItem{ Text="Demo Version Installed", Value="Demo Version Installed"},
-                        new SelectListItem{ Text="Order", Value="Order"},
-                        new SelectListItem{ Text="Implemented", Value="Implemented"},
-                        new SelectListItem{ Text="Training", Value="Training"},
-                        new SelectListItem{ Text="Will Pay", Value="Will Pay"}
-                    },
+                    (IEnumerable<SelectListItem>)ViewBag.LeadStatuses,
                     "-- Select Status --",
                     new { @class = "form-control", required = "required" })
+                <label>Lead Status</label>
             </div>
 
             <!-- Activity Details -->
-            <div class="col-md-12 form-group">
-                <label>Details</label>
+            <div class="col-md-12 form-group floating-field">
                 @Html.TextAreaFor(m => m.Details,
-                    new { @class = "form-control", rows = 3 })
+                    new { @class = "form-control", rows = 3, placeholder = " " })
+                <label>Customer Notes</label>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="col-md-12 form-group">
+                <label>Upload Images</label>
+                <input type="file" id="imageUploadInput" name="ImageFiles" class="form-control" accept="image/*" multiple onchange="previewImages(event)" />
+                <small class="form-text text-muted">You can select multiple images (JPG, PNG, GIF)</small>
+            </div>
+
+            <!-- Image Preview -->
+            <div class="col-md-12 form-group" id="imagePreviewContainer" style="display: none;">
+                <label>Selected Images</label>
+                <div id="imagePreviewGrid" class="image-preview-grid"></div>
             </div>
 
             <!-- Next Action -->
-            <div class="col-md-6 form-group">
-                <label>Next Action</label>
+            <div class="col-md-6 form-group floating-field">
                 @Html.TextBoxFor(m => m.NextAction,
-                    new { @class = "form-control" })
+                    new { @class = "form-control", placeholder = " " })
+                <label>Next Action</label>
             </div>
 
             <!-- Next Action Date -->
-            <div class="col-md-6 form-group">
-                <label>Next Action Date</label>
+            <div class="col-md-6 form-group floating-field">
                 @Html.TextBoxFor(m => m.NextActionDate,
-                    new { @class = "form-control", type = "date" })
+                    new { @class = "form-control", type = "date", placeholder = " " })
+                <label>Next Action Date</label>
             </div>
 
             <!-- Other Users -->
@@ -79,13 +93,153 @@
                 )
             </div>
 
-
-
-
         </div>
 
-        <br />
-        <button class="btn-primary">Save</button>
-        <a href="/Dashboard/Index" style="margin-left:10px;">Cancel</a>
+        <div class="form-actions">
+            <button class="btn-primary">Save</button>
+            <a href="/Activity/Index?leadId=@(ViewBag.LeadId ?? Model.LeadId)" class="btn-cancel">Cancel</a>
+        </div>
     }
 </div>
+
+<style>
+    .image-preview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 10px;
+    }
+
+    .image-preview-item {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        background: #f8f9fa;
+    }
+
+    .image-preview-item img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .image-preview-remove {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: rgba(220, 53, 69, 0.9);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 18px;
+        line-height: 1;
+        transition: all 0.2s;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .image-preview-remove:hover {
+        background: rgba(220, 53, 69, 1);
+        transform: scale(1.1);
+    }
+
+    .image-preview-name {
+        padding: 8px;
+        font-size: 12px;
+        color: #666;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
+
+<script>
+    var selectedFiles = [];
+
+    function previewImages(event) {
+        var files = event.target.files;
+        var previewContainer = document.getElementById('imagePreviewContainer');
+        var previewGrid = document.getElementById('imagePreviewGrid');
+
+        // Add new files to selectedFiles array
+        for (var i = 0; i < files.length; i++) {
+            selectedFiles.push(files[i]);
+        }
+
+        // Clear and rebuild preview
+        previewGrid.innerHTML = '';
+        
+        if (selectedFiles.length > 0) {
+            previewContainer.style.display = 'block';
+            
+            selectedFiles.forEach(function(file, index) {
+                var reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    var itemDiv = document.createElement('div');
+                    itemDiv.className = 'image-preview-item';
+                    itemDiv.setAttribute('data-index', index);
+                    
+                    itemDiv.innerHTML = 
+                        '<img src="' + e.target.result + '" alt="Preview">' +
+                        '<button type="button" class="image-preview-remove" onclick="removePreviewImage(' + index + ')">&times;</button>' +
+                        '<div class="image-preview-name">' + file.name + '</div>';
+                    
+                    previewGrid.appendChild(itemDiv);
+                };
+                
+                reader.readAsDataURL(file);
+            });
+        } else {
+            previewContainer.style.display = 'none';
+        }
+    }
+
+    function removePreviewImage(index) {
+        // Remove file from array
+        selectedFiles.splice(index, 1);
+        
+        // Update file input with remaining files
+        var dt = new DataTransfer();
+        selectedFiles.forEach(function(file) {
+            dt.items.add(file);
+        });
+        document.getElementById('imageUploadInput').files = dt.files;
+        
+        // Rebuild preview
+        var previewGrid = document.getElementById('imagePreviewGrid');
+        var previewContainer = document.getElementById('imagePreviewContainer');
+        previewGrid.innerHTML = '';
+        
+        if (selectedFiles.length > 0) {
+            selectedFiles.forEach(function(file, idx) {
+                var reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    var itemDiv = document.createElement('div');
+                    itemDiv.className = 'image-preview-item';
+                    itemDiv.setAttribute('data-index', idx);
+                    
+                    itemDiv.innerHTML = 
+                        '<img src="' + e.target.result + '" alt="Preview">' +
+                        '<button type="button" class="image-preview-remove" onclick="removePreviewImage(' + idx + ')">&times;</button>' +
+                        '<div class="image-preview-name">' + file.name + '</div>';
+                    
+                    previewGrid.appendChild(itemDiv);
+                };
+                
+                reader.readAsDataURL(file);
+            });
+        } else {
+            previewContainer.style.display = 'none';
+        }
+    }
+</script>

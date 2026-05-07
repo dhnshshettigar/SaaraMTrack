@@ -8,18 +8,21 @@
 
     @using (Html.BeginForm())
     {
-        <div class="form-group">
-            <label>Group Name</label>
+        @Html.AntiForgeryToken()
+        <div class="form-group floating-field">
             @Html.TextBoxFor(m => m.GroupName, new
             {
                 @class = "form-control",
-                placeholder = "Enter group name",
+                placeholder = " ",
                 required = "required"
             })
+            <label>Group Name</label>
         </div>
 
         <br />
-        <button class="btn-primary">Save</button>
-        <a href="/Group/Index" style="margin-left:10px;">Cancel</a>
+        <div class="form-actions">
+            <button class="btn-primary">Save</button>
+            <a href="/Group/Index" class="btn-cancel">Cancel</a>
+        </div>
     }
 </div>

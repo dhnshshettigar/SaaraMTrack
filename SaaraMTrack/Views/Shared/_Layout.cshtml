@@ -2,6 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewBag.Title - Saara mTrack</title>
 
     <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
@@ -12,86 +13,280 @@
     @{
         int role = Session["UserType"] != null ? (int)Session["UserType"] : 0;
         string userName = Session["UserName"] != null ? Session["UserName"].ToString() : "";
+        string roleName = "";
+        switch (role)
+        {
+            case 1: roleName = "Admin"; break;
+            case 2: roleName = "Supervisor"; break;
+            case 3: roleName = "Dealer"; break;
+            case 4: roleName = "Normal"; break;
+            default: roleName = "Unknown"; break;
+        }
     }
 
     <div class="dashboard-wrapper">
+        <!-- SIDEBAR OVERLAY FOR MOBILE -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
         <!-- SIDEBAR -->
-        <aside class="sidebar">
-            <div class="logo">
-                <h4>Saara<span>mTrack</span></h4>
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-header">
+                <div class="logo-toggle">
+                    <img src="~/Content/Images/SaaraMTrackFull.png" class="logo-full" alt="SaaramTrack" />
+                    <img src="~/Content/Images/SaaraMTrackSmall.png" class="logo-small" alt="SaaramTrack" />
+                    <button id="sidebarToggle" class="sidebar-toggle" aria-label="Toggle sidebar">
+                        <svg class="toggle-icon" viewBox="0 0 24 24">
+                            <path d="M15 6L9 12L15 18" />
+                        </svg>
+                    </button>
+
+                </div>
+
+                
             </div>
 
             <ul class="menu">
-                <!-- Dashboard -->
                 <li>
-                    <a href="/Home/Index">Overview</a>
+                    <a href="/Home/Index" data-tooltip="Overview">
+                        <span class="menu-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M3 10L12 3L21 10V21H3V10Z" />
+                            </svg>
+                        </span>
+                        <span class="menu-text">Overview</span>
+                    </a>
                 </li>
 
-                <!-- Leads (All roles) -->
+
                 <li>
-                    <a href="/Lead/Index">Lead Details</a>
+                    <a href="/Lead/Index" data-tooltip="Lead Details">
+                        <span class="menu-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M16 21V19A4 4 0 0 0 12 15H8A4 4 0 0 0 4 19V21" />
+                                <circle cx="10" cy="7" r="4" />
+                            </svg>
+                        </span>
+                        <span class="menu-text">Lead Details</span>
+                    </a>
                 </li>
 
-                <!-- New Activity (Admin, Supervisor, Normal) -->
-                @if (role == 1 || role == 2 || role == 4)
+
+                @if (role == 1 || role == 2 || role == 3 || role == 4)
                 {
                     <li>
-                        <a href="/Activity/Create">New Activity</a>
+                        <a href="/Activity/Create" data-tooltip="New Activity">
+                            <span class="menu-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <line x1="12" y1="5" x2="12" y2="19" />
+                                    <line x1="5" y1="12" x2="19" y2="12" />
+                                </svg>
+                            </span>
+                            <span class="menu-text">New Activity</span>
+                        </a>
                     </li>
+
                 }
 
-                <!-- Transactions (Admin, Supervisor, Dealer) -->
-                @if (role == 1 || role == 2 || role == 3)
+                @if (role == 1 || role == 2 || role == 3 || role == 4)
                 {
                     <li>
-                        <a href="/Transaction/Create">Transactions</a>
+                        <a href="/Transaction/Create" data-tooltip="Transactions">
+                            <span class="menu-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                                    <line x1="2" y1="10" x2="22" y2="10" />
+                                </svg>
+                            </span>
+                            <span class="menu-text">Transactions</span>
+                        </a>
                     </li>
+
                 }
 
-                <!-- Masters (Admin only) -->
-                @if (role == 1)
-                {
-                    <li>
-                        <a href="/Area/Index">Area</a>
-                    </li>
-                    <li>
-                        <a href="/Group/Index">Group</a>
-                    </li>
-                    <li>
-                        <a href="/ProductFamily/Index">Product Family</a>
-                    </li>
-                    <li>
-                        <a href="/Product/Index">Products</a>
-                    </li>
-                    <li>
-                        <a href="/User/Index">User Details</a>
-                    </li>
-                }
-
-                <!-- Reports (Admin, Supervisor) -->
                 @if (role == 1 || role == 2)
                 {
                     <li>
-                        <a href="/ActivityReport/Index">Reports</a>
+                        <a href="/Area/Index" data-tooltip="Area">
+                            <span class="menu-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M12 21C12 21 6 15.5 6 10A6 6 0 0 1 18 10C18 15.5 12 21 12 21Z" />
+                                    <circle cx="12" cy="10" r="2" />
+                                </svg>
+                            </span>
+                            <span class="menu-text">Area</span>
+                        </a>
                     </li>
+
+                    <li>
+                        <a href="/Group/Index" data-tooltip="Group">
+                            <span class="menu-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <rect x="3" y="3" width="8" height="8" />
+                                    <rect x="13" y="3" width="8" height="8" />
+                                    <rect x="3" y="13" width="8" height="8" />
+                                    <rect x="13" y="13" width="8" height="8" />
+                                </svg>
+                            </span>
+                            <span class="menu-text">Group</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="/ProductFamily/Index" data-tooltip="Product Family">
+                            <span class="menu-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <circle cx="12" cy="4" r="2" />
+                                    <circle cx="6" cy="18" r="2" />
+                                    <circle cx="18" cy="18" r="2" />
+                                    <line x1="12" y1="6" x2="12" y2="12" />
+                                    <line x1="12" y1="12" x2="6" y2="16" />
+                                    <line x1="12" y1="12" x2="18" y2="16" />
+                                </svg>
+                            </span>
+                            <span class="menu-text">Product Family</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="/Product/Index" data-tooltip="Product">
+                            <span class="menu-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M3 7L12 2L21 7V17L12 22L3 17V7Z" />
+                                    <line x1="12" y1="22" x2="12" y2="12" />
+                                    <line x1="3" y1="7" x2="12" y2="12" />
+                                    <line x1="21" y1="7" x2="12" y2="12" />
+                                </svg>
+                            </span>
+                            <span class="menu-text">Product</span>
+                        </a>
+                    </li>
+
+                }
+
+                @if (role == 1)
+                {
+                    <li>
+                        <a href="/User/Index" data-tooltip="User Details">
+                            <span class="menu-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <circle cx="9" cy="7" r="4" />
+                                    <path d="M1 21V19A4 4 0 0 1 5 15H9" />
+                                    <circle cx="17" cy="11" r="3" />
+                                    <path d="M23 21V19A3 3 0 0 0 20 16" />
+                                </svg>
+                            </span>
+                            <span class="menu-text">User Details</span>
+                        </a>
+                    </li>
+
+                }
+
+                @if (role == 1 || role == 2 || role == 3 || role == 4)
+                {
+                    <li>
+                        <a href="/ActivityReport/Index" data-tooltip="Reports">
+                            <span class="menu-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <line x1="12" y1="20" x2="12" y2="10" />
+                                    <line x1="18" y1="20" x2="18" y2="4" />
+                                    <line x1="6" y1="20" x2="6" y2="14" />
+                                </svg>
+                            </span>
+                            <span class="menu-text">Reports</span>
+                        </a>
+                    </li>
+
                 }
             </ul>
+
         </aside>
+
 
         <!-- MAIN CONTENT -->
         <main class="main-content">
 
             <!-- TOP BAR -->
             <div class="topbar">
-                <div>
-                    <h5>Welcome back!</h5>
-                    <h3>@userName</h3>
+                <div class="top-left d-flex align-items-center gap-3">
+                    <button class="mobile-menu-toggle d-md-none" id="mobileMenuToggle" aria-label="Open menu">
+                        <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <div>
+                        <h5 style="margin-bottom:0; color:var(--color-text-secondary);">Welcome back!</h5>
+                        <h3 style="margin-bottom:0; color:var(--color-text-primary);">@userName</h3>
+                    </div>
                 </div>
 
                 <div class="top-actions">
-                    <input type="text" placeholder="Search..." />
-                    <a href="/Account/Logout" class="btn-primary">Logout</a>
+                    <div class="profile-dropdown">
+                        <button class="profile-avatar" id="profileDropdownToggle" aria-label="Profile menu">
+                            @if (Session["ProfilePicture"] != null && !string.IsNullOrEmpty(Session["ProfilePicture"].ToString()))
+                            {
+                                <img src="@Session["ProfilePicture"].ToString()" alt="Profile" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" />
+                            }
+                            else
+                            {
+                                <span class="avatar-initials">@(string.IsNullOrEmpty(userName) ? "U" : userName.Substring(0, 1).ToUpper())</span>
+                            }
+                        </button>
+                        <div class="profile-dropdown-menu" id="profileDropdownMenu">
+                            <div class="profile-header">
+                                <div class="profile-avatar-large" style="overflow:hidden;">
+                                    @if (Session["ProfilePicture"] != null && !string.IsNullOrEmpty(Session["ProfilePicture"].ToString()))
+                                    {
+                                        <img src="@Session["ProfilePicture"].ToString()" alt="Profile" style="width:100%; height:100%; object-fit:cover;" />
+                                    }
+                                    else
+                                    {
+                                        <span class="avatar-initials-large">@(string.IsNullOrEmpty(userName) ? "U" : userName.Substring(0, 1).ToUpper())</span>
+                                    }
+                                </div>
+                                <div class="profile-info">
+                                    <div class="profile-name">@userName</div>
+                                    <div class="profile-role">@roleName</div>
+                                </div>
+                            </div>
+                            <div class="profile-divider"></div>
+                            <a href="#" class="profile-menu-item" data-bs-toggle="modal" data-bs-target="#profileModal">
+                                <svg class="profile-menu-icon" viewBox="0 0 24 24">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                    <circle cx="12" cy="7" r="4" />
+                                </svg>
+                                <span>My Profile</span>
+                            </a>
+                            @if (role == 1)
+                            {
+                                <a href="#" class="profile-menu-item" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                                    <svg class="profile-menu-icon" viewBox="0 0 24 24">
+                                        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                    <span>Company Settings</span>
+                                </a>
+                            }
+                            <a href="#" class="profile-menu-item" data-bs-toggle="modal" data-bs-target="#resetPasswordModal">
+                                <svg class="profile-menu-icon" viewBox="0 0 24 24">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                </svg>
+                                <span>Reset Password</span>
+                            </a>
+                            <div class="profile-divider"></div>
+                            <a href="/Account/Logout" class="profile-menu-item" id="profileLogoutBtn" onclick="return confirm('Are you sure you want to logout?');">
+                                <svg class="profile-menu-icon" viewBox="0 0 24 24">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                    <polyline points="16 17 21 12 16 7" />
+                                    <line x1="21" y1="12" x2="9" y2="12" />
+                                </svg>
+                                <span>Logout</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -101,7 +296,123 @@
         </main>
     </div>
 
+    @if (Session["UserId"] != null)
+    {
+        Html.RenderAction("ProfileModal", "Profile");
+        
+        // Only render for Admin
+        if (role == 1)
+        {
+            Html.RenderAction("SettingsModal", "CompanySettings");
+        }
+    }
+
+    <!-- Reset Password Modal -->
+    <div class="modal fade" id="resetPasswordModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Reset Password</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    @if (TempData["ResetError"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["ResetError"]</div>
+                    }
+                    @if (TempData["ResetSuccess"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["ResetSuccess"]</div>
+                    }
+
+                    <form method="post" action="/Account/ChangePassword">
+                        <div class="form-group">
+                            <label>Old Password</label>
+                            <div class="password-field">
+                                <input type="password" name="OldPassword" class="form-control" placeholder="Enter old password" />
+                                <button type="button" class="password-toggle" aria-label="Toggle password">
+                                    <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <div class="password-field">
+                                <input type="password" name="NewPassword" class="form-control" placeholder="Enter new password" />
+                                <button type="button" class="password-toggle" aria-label="Toggle password">
+                                    <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="password-hint">
+                                Use at least 6 characters and include a mix of letters and numbers.
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Confirm New Password</label>
+                            <div class="password-field">
+                                <input type="password" name="ConfirmPassword" class="form-control" placeholder="Confirm new password" />
+                                <button type="button" class="password-toggle" aria-label="Toggle password">
+                                    <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z" />
+                                        <circle cx="12" cy="12" r="3" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="btn-primary">Reset Password</button>
+                            <button type="button" class="btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["ResetError"] != null || TempData["ResetSuccess"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var modal = new bootstrap.Modal(document.getElementById('resetPasswordModal'));
+                modal.show();
+            });
+        </script>
+    }
+
+    @if (TempData["ProfileError"] != null || TempData["ProfileSuccess"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var modal = new bootstrap.Modal(document.getElementById('profileModal'));
+                modal.show();
+            });
+        </script>
+    }
+
+    @if (TempData["SettingsError"] != null || TempData["SettingsSuccess"] != null)
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var modal = new bootstrap.Modal(document.getElementById('settingsModal'));
+                modal.show();
+            });
+        </script>
+    }
+
     <script src="~/Scripts/jquery-3.7.1.min.js"></script>
+    <script src="~/Scripts/popper.min.js"></script>
     <script src="~/Scripts/bootstrap.min.js"></script>
+
+    <script src="~/Scripts/dashboard.js"></script>
+
 </body>
 </html>

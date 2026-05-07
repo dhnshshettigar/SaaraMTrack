@@ -17,13 +17,19 @@ namespace SaaraMTrack.Models
         public int ProductId { get; set; }
         [Required]
         public DateTime StartDate { get; set; }
-        public string Business { get; set; }
-        [Required]
-        public string CompanyName { get; set; }
+        [Required(ErrorMessage = "Company Address is required")]
         public string CompanyAddress { get; set; }
-        public string ContactDetails { get; set; }
+        [Required]
+        public string State { get; set; }
+        [RegularExpression("^([0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1})?$", ErrorMessage = "Invalid GSTIN format.")]
+        public string GSTIN { get; set; }
+        [Required(ErrorMessage = "Contact Person is required")]
         public string ContactPerson { get; set; }
+        [Required(ErrorMessage = "Mobile Number is required")]
         public string MobileNumber { get; set; }
+        public string AlternateMobileNumber { get; set; }
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email format")]
         public string EmailId { get; set; }
         public int CreatedBy { get; set; }
         public DateTime CreatedDate { get; set; }

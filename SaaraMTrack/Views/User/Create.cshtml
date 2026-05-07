@@ -10,67 +10,64 @@
 
     @using (Html.BeginForm("Create", "User", FormMethod.Post, new { autocomplete = "off" }))
     {
+        @Html.AntiForgeryToken()
         <!-- 🔒 Dummy fields to trap browser autofill -->
         <input type="text" name="fake_username" style="display:none" />
         <input type="password" name="fake_password" style="display:none" />
 
         @Html.ValidationSummary(true, "", new { @class = "text-danger" })
 
-        <div class="form-group">
+        <div class="form-group floating-field">
+            @Html.TextBoxFor(m => m.UserName, new
+            {
+                @class = "form-control",
+                required = "required",
+                placeholder = " "
+            })
             <label>User Name</label>
-            <input type="text"
-                   name="UserName"
-                   class="form-control"
-                   placeholder="Enter username"
-                   autocomplete="off"
-                   autocorrect="off"
-                   autocapitalize="off"
-                   spellcheck="false"
-                   value="" />
         </div>
 
-        <div class="form-group">
-            <label>Password</label>
+        <div class="form-group floating-field">
             <input type="password"
                    name="PasswordHash"
                    class="form-control"
-                   placeholder="Enter password"
+                   placeholder=" "
                    autocomplete="new-password"
                    value="" />
+            <label>Password</label>
             @Html.ValidationMessage("PasswordHash", "", new { @class = "text-danger" })
         </div>
 
-        <div class="form-group">
-            <label>Confirm Password</label>
+        <div class="form-group floating-field">
             <input type="password"
                    name="ConfirmPassword"
                    class="form-control"
-                   placeholder="Confirm password"
+                   placeholder=" "
                    autocomplete="new-password"
                    value="" />
+            <label>Confirm Password</label>
             @Html.ValidationMessage("ConfirmPassword", "", new { @class = "text-danger" })
         </div>
 
-        <div class="form-group">
-            <label>Group</label>
+        <div class="form-group floating-field">
             @Html.DropDownListFor(m => m.GroupId,
                 (IEnumerable<SelectListItem>)ViewBag.Groups,
                 "-- Select Group --",
                 new { @class = "form-control", required = "required" })
+            <label>Group</label>
         </div>
 
-        <div class="form-group">
-            <label>Designation</label>
+        <div class="form-group floating-field">
             <input type="text"
                    name="Designation"
                    class="form-control"
-                   placeholder="Designation"
+                   placeholder=" "
                    autocomplete="off"
                    value="" />
+            <label>Designation</label>
         </div>
 
-        <div class="form-group">
-            <label>User Type</label>
+        <div class="form-group floating-field">
             @Html.DropDownListFor(m => m.UserType,
                 new List<SelectListItem> {
                     new SelectListItem{ Text="Admin", Value="1"},
@@ -80,10 +77,12 @@
                 },
                 "-- Select User Type --",
                 new { @class = "form-control", required = "required" })
+            <label>User Type</label>
         </div>
 
-        <br />
-        <button class="btn-primary">Save</button>
-        <a href="/User/Index" style="margin-left:10px;">Cancel</a>
+        <div class="form-actions">
+            <button class="btn-primary">Save</button>
+            <a href="/User/Index" class="btn-cancel">Cancel</a>
+        </div>
     }
 </div>

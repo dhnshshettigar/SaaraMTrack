@@ -3,7 +3,9 @@
 @{
     ViewBag.Title = "Edit Lead";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    int role = Session["UserType"] != null ? (int)Session["UserType"] : 0;
 }
+
 <div style="margin-bottom:15px; padding:10px; background:#f5f5f5;">
     <strong>Current Status:</strong> @Model.CurrentStatus <br />
     <a href="/Activity/Index?leadId=@Model.LeadId">View Activities</a>
@@ -12,85 +14,124 @@
 
 <div class="card">
     <h4>Edit Lead</h4>
-
     @using (Html.BeginForm())
     {
+        @Html.AntiForgeryToken()
         @Html.HiddenFor(m => m.LeadId)
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
 
         <div class="row">
 
-            <div class="col-md-6 form-group">
-                <label>Lead Name</label>
-                @Html.TextBoxFor(m => m.LeadName, new { @class = "form-control", required = "required" })
+            <div class="col-md-6 form-group floating-field">
+                @Html.TextBoxFor(m => m.LeadName, new { @class = "form-control", required = "required", placeholder = " " })
+                <label>Lead Name (Company Name)</label>
             </div>
 
-            <div class="col-md-6 form-group">
-                <label>Business</label>
-                @Html.TextBoxFor(m => m.Business, new { @class = "form-control" })
-            </div>
-
-            <div class="col-md-6 form-group">
-                <label>Area</label>
+            <div class="col-md-6 form-group floating-field">
                 @Html.DropDownListFor(m => m.AreaId,
                     (IEnumerable<SelectListItem>)ViewBag.Areas,
                     "-- Select Area --",
-                    new { @class = "form-control", required = "required" })
+                    new { @class = "form-control", required = "required", id = "AreaId" })
+                <label>Area</label>
+                @if (role == 1 || role == 2 || role == 3)
+                {
+                    <a href="#" class="small" data-bs-toggle="modal" data-bs-target="#quickAddAreaModal" style="margin-top:6px;display:inline-block;">+ Add Area</a>
+                }
             </div>
 
-            <div class="col-md-6 form-group">
-                <label>Product</label>
+            <div class="col-md-6 form-group floating-field">
                 @Html.DropDownListFor(m => m.ProductId,
                     (IEnumerable<SelectListItem>)ViewBag.Products,
                     "-- Select Product --",
                     new { @class = "form-control", required = "required" })
+                <label>Product</label>
             </div>
 
-            <div class="col-md-6 form-group">
-                <label>Start Date</label>
+            <div class="col-md-6 form-group floating-field">
                 @Html.TextBoxFor(m => m.StartDate,
-                    new { @class = "form-control", type = "date", required = "required" })
+                    new { @class = "form-control", type = "date", required = "required", placeholder = " " })
+                <label>Start Date</label>
             </div>
 
-            <div class="col-md-6 form-group">
-                <label>Company Name</label>
-                @Html.TextBoxFor(m => m.CompanyName,
-                    new { @class = "form-control", required = "required" })
-            </div>
-
-            <div class="col-md-12 form-group">
-                <label>Company Address</label>
+            <div class="col-md-12 form-group floating-field">
                 @Html.TextAreaFor(m => m.CompanyAddress,
-                    new { @class = "form-control", rows = 3 })
+                    new { @class = "form-control", rows = 3, placeholder = " " })
+                <label>Company Address</label>
             </div>
 
-            <div class="col-md-12 form-group">
-                <label>Contact Details</label>
-                @Html.TextAreaFor(m => m.ContactDetails,
-                    new { @class = "form-control", rows = 3 })
+            <div class="col-md-6 form-group floating-field">
+                @Html.DropDownListFor(m => m.State,
+                    (IEnumerable<SelectListItem>)ViewBag.States,
+                    "-- Select State --",
+                    new { @class = "form-control", required = "required" })
+                <label>State</label>
+                @Html.ValidationMessageFor(m => m.State, "", new { @class = "text-danger" })
             </div>
 
-            <div class="col-md-6 form-group">
-                <label>Contact Person</label>
+            <div class="col-md-6 form-group floating-field">
+                @Html.TextBoxFor(m => m.GSTIN,
+                    new { @class = "form-control", placeholder = " " })
+                <label>GSTIN (Optional until Order)</label>
+                @Html.ValidationMessageFor(m => m.GSTIN, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="col-md-6 form-group floating-field">
                 @Html.TextBoxFor(m => m.ContactPerson,
-                    new { @class = "form-control" })
+                    new { @class = "form-control", placeholder = " " })
+                <label>Contact Person</label>
             </div>
 
-            <div class="col-md-6 form-group">
-                <label>Mobile Number</label>
+            <div class="col-md-6 form-group floating-field">
                 @Html.TextBoxFor(m => m.MobileNumber,
-                    new { @class = "form-control" })
+                    new { @class = "form-control", placeholder = " " })
+                <label>Mobile Number</label>
             </div>
 
-            <div class="col-md-6 form-group">
-                <label>Email ID</label>
+            <div class="col-md-6 form-group floating-field">
+                @Html.TextBoxFor(m => m.AlternateMobileNumber,
+                    new { @class = "form-control", placeholder = " " })
+                <label>Alternate Mobile Number</label>
+            </div>
+
+            <div class="col-md-6 form-group floating-field">
                 @Html.TextBoxFor(m => m.EmailId,
-                    new { @class = "form-control", type = "email" })
+                    new { @class = "form-control", type = "email", placeholder = " " })
+                <label>Email ID</label>
             </div>
 
         </div>
 
-        <br />
-        <button class="btn-primary">Update</button>
-        <a href="/Lead/Index" style="margin-left:10px;">Cancel</a>
+        <div class="form-actions">
+            <button class="btn-primary">Update</button>
+            <a href="/Lead/Index" class="btn-cancel">Cancel</a>
+        </div>
     }
 </div>
+
+<!-- Quick Add Area Modal -->
+<div class="modal fade" id="quickAddAreaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Area</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Area Name</label>
+                    <input type="text" id="quickAreaName" class="form-control" />
+                </div>
+                <div class="form-group" style="margin-top:10px;">
+                    <label>Pin Code (Optional)</label>
+                    <input type="text" id="quickAreaPin" class="form-control" />
+                </div>
+                <div class="text-danger small" id="quickAreaError" style="margin-top:8px; display:none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn-primary" id="quickAreaSave">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+

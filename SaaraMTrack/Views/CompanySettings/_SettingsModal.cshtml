@@ -1,0 +1,78 @@
+@model SaaraMTrack.Models.CompanySettings
+
+<div class="modal fade" id="settingsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="min-height: 540px; padding: 20px;">
+            <div class="modal-header border-0 pb-0 mt-2">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="margin-right: 10px;"></button>
+            </div>
+            <div class="modal-body pt-2 pb-5">
+                <div class="px-4" style="max-width: 800px; margin: 0 auto;">
+                    <h4 class="mb-5 text-center fw-bold" style="font-size: 28px;">Company Settings</h4>
+
+                    @if (TempData["SettingsSuccess"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["SettingsSuccess"]</div>
+                    }
+                    @if (TempData["SettingsError"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["SettingsError"]</div>
+                    }
+
+                    @using (Html.BeginForm("Edit", "CompanySettings", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.CompanySettingsId)
+
+                        <div class="row">
+                            <div class="col-md-6 form-group floating-field">
+                                @Html.TextBoxFor(m => m.CompanyName, new { @class = "form-control", placeholder = " ", required = "required" })
+                                <label>Company Name <span class="text-danger">*</span></label>
+                                @Html.ValidationMessageFor(m => m.CompanyName, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-6 form-group floating-field">
+                                @Html.TextBoxFor(m => m.GSTIN, new { @class = "form-control", placeholder = " ", required = "required" })
+                                <label>GSTIN <span class="text-danger">*</span></label>
+                                @Html.ValidationMessageFor(m => m.GSTIN, "", new { @class = "text-danger small" })
+                            </div>
+                            
+                            <div class="col-md-6 form-group floating-field">
+                                @Html.TextBoxFor(m => m.ContactEmail, new { @class = "form-control", placeholder = " ", type = "email" })
+                                <label>Contact Email</label>
+                                @Html.ValidationMessageFor(m => m.ContactEmail, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-6 form-group floating-field">
+                                @Html.TextBoxFor(m => m.PhoneNumber, new { @class = "form-control", placeholder = " " })
+                                <label>Phone Number</label>
+                                @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-12 form-group floating-field">
+                                @Html.TextBoxFor(m => m.State, new { @class = "form-control", placeholder = " ", required = "required" })
+                                <label>State <span class="text-danger">*</span></label>
+                                @Html.ValidationMessageFor(m => m.State, "", new { @class = "text-danger small" })
+                            </div>
+
+                            <div class="col-md-12 form-group floating-field">
+                                @Html.TextAreaFor(m => m.Address, new { @class = "form-control", placeholder = " ", rows = 3, style = "padding-top: 18px;" })
+                                <label>Full Address</label>
+                                @Html.ValidationMessageFor(m => m.Address, "", new { @class = "text-danger small" })
+                            </div>
+                            
+                            <div class="col-md-12 mt-2">
+                                <p class="text-muted small text-end fst-italic">Last Updated: @Model.UpdatedAt.ToString("dd-MMM-yyyy hh:mm tt")</p>
+                            </div>
+                        </div>
+
+                        <div class="form-actions mt-4 justify-content-center">
+                            <button type="submit" class="btn-primary" style="padding-left: 30px; padding-right: 30px;">Save Settings</button>
+                            <button type="button" class="btn-cancel" data-bs-dismiss="modal">Cancel</button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

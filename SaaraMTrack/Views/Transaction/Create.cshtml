@@ -3,79 +3,249 @@
 @{
     ViewBag.Title = "New Transaction";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var isTransactionNotAllowed = ViewBag.TransactionNotAllowed != null && (bool)ViewBag.TransactionNotAllowed;
+    var isLeadLocked = ViewBag.LockLead != null && (bool)ViewBag.LockLead;
+    var isPricingLocked = ViewBag.IsPricingLocked != null && (bool)ViewBag.IsPricingLocked;
+    var isLeadTaxIncomplete = ViewBag.LeadTaxIncomplete != null && (bool)ViewBag.LeadTaxIncomplete;
+    var saveDisabled = isTransactionNotAllowed || isLeadTaxIncomplete;
+    var saveButtonClass = saveDisabled ? "btn btn-secondary btn-disabled" : "btn-primary";
+    var saveButtonDisabled = saveDisabled ? "disabled=\"disabled\"" : "";
 }
 
-<div class="card" style="max-width:900px;">
+<div class="card">
     <h4>New Transaction</h4>
+
+    @if (isTransactionNotAllowed)
+    {
+        <div class="alert alert-warning">
+            @ViewBag.TransactionError
+        </div>
+    }
+
+    @if (isLeadTaxIncomplete)
+    {
+        <div class="alert alert-warning">
+            @ViewBag.LeadTaxError
+            @if (ViewBag.LeadEditUrl != null)
+            {
+                <a href="@ViewBag.LeadEditUrl" style="margin-left:8px;">Update Lead</a>
+            }
+        </div>
+    }
 
     @using (Html.BeginForm())
     {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="lockLead" value="@(isLeadLocked ? "true" : "false")" />
+        <input type="hidden" name="TaxMode" value="@(ViewBag.TaxMode ?? "")" />
+        <input type="hidden" name="TotalPaid" value="@(ViewBag.TotalPaid ?? 0m)" />
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
         <div class="row">
 
-            <div class="col-md-6 form-group">
+            <div class="col-md-6 form-group floating-field">
+                @if (isLeadLocked)
+                {
+                    @Html.DropDownListFor(m => m.LeadId,
+                        (IEnumerable<SelectListItem>)ViewBag.Leads,
+                        "-- Select Lead --",
+                        new { @class = "form-control", required = "required", disabled = "disabled" })
+                    @Html.HiddenFor(m => m.LeadId)
+                }
+                else
+                {
+                    @Html.DropDownListFor(m => m.LeadId,
+                        (IEnumerable<SelectListItem>)ViewBag.Leads,
+                        "-- Select Lead --",
+                        new { @class = "form-control", required = "required" })
+                }
                 <label>Lead</label>
-                @Html.DropDownListFor(m => m.LeadId,
-                    (IEnumerable<SelectListItem>)ViewBag.Leads,
-                    "-- Select Lead --",
-                    new { @class = "form-control", required = "required" })
             </div>
 
             <!-- Product (display only) -->
-            <div class="col-md-6 form-group">
+            <div class="col-md-6 form-group floating-field">
+                @if (isLeadLocked)
+                {
+                    @Html.DropDownListFor(m => m.ProductId,
+                        (IEnumerable<SelectListItem>)ViewBag.Products,
+                        "-- Select Product --",
+                        new { @class = "form-control", required = "required", disabled = "disabled" })
+                    @Html.HiddenFor(m => m.ProductId)
+                }
+                else
+                {
+                    @Html.DropDownListFor(m => m.ProductId,
+                        (IEnumerable<SelectListItem>)ViewBag.Products,
+                        "-- Select Product --",
+                        new { @class = "form-control", required = "required" })
+                }
                 <label>Product</label>
-                @Html.DropDownListFor(m => m.ProductId,
-                    (IEnumerable<SelectListItem>)ViewBag.Products,
-                    "-- Select Product --",
-                    new { @class = "form-control", required = "required" })
             </div>
 
-
-            <div class="col-md-6 form-group">
-                <label>Invoice Number</label>
-                @Html.TextBoxFor(m => m.InvoiceNumber,
-                    new { @class = "form-control" })
-            </div>
-
-            <div class="col-md-6 form-group">
-                <label>Transaction Date</label>
+            <div class="col-md-6 form-group floating-field">
                 @Html.TextBoxFor(m => m.TransactionDate,
-                    new { @class = "form-control", type = "date", required = "required" })
+                    new { @class = "form-control", type = "date", required = "required", placeholder = " " })
+                <label>Transaction Date</label>
             </div>
 
-            <div class="col-md-4 form-group">
-                <label>Invoice Amount (BT)</label>
-                @Html.TextBoxFor(m => m.InvoiceAmountBT,
-                    new { @class = "form-control", type = "number", step = "0.01" })
+            <div class="col-md-4 form-group floating-field">
+                @Html.TextBoxFor(m => m.ProductPrice,
+                    new { @class = "form-control product-price", type = "number", step = "0.01", @readonly = "readonly", placeholder = " " })
+                <label>Product Price</label>
             </div>
 
-            <div class="col-md-4 form-group">
-                <label>Invoice Amount (AT)</label>
-                @Html.TextBoxFor(m => m.InvoiceAmountAT,
-                    new { @class = "form-control", type = "number", step = "0.01" })
+            <div class="col-md-4 form-group floating-field">
+                @Html.TextBoxFor(m => m.CgstAmount,
+                    new { @class = "form-control cgst-amount", type = "number", step = "0.01", @readonly = "readonly", placeholder = " " })
+                <label>CGST (9%)</label>
             </div>
 
-            <div class="col-md-4 form-group">
-                <label>Net Amount</label>
-                @Html.TextBoxFor(m => m.NetAmount,
-                    new { @class = "form-control", type = "number", step = "0.01" })
+            <div class="col-md-4 form-group floating-field">
+                @Html.TextBoxFor(m => m.SgstAmount,
+                    new { @class = "form-control sgst-amount", type = "number", step = "0.01", @readonly = "readonly", placeholder = " " })
+                <label>SGST (9%)</label>
+            </div>
+
+            <div class="col-md-4 form-group floating-field">
+                @Html.TextBoxFor(m => m.IgstAmount,
+                    new { @class = "form-control igst-amount", type = "number", step = "0.01", @readonly = "readonly", placeholder = " " })
+                <label>IGST (18%)</label>
+            </div>
+
+            <div class="col-md-4 form-group floating-field">
+                @if (isPricingLocked)
+                {
+                    @Html.TextBoxFor(m => m.DiscountPercent,
+                        new { @class = "form-control discount-percent", type = "number", step = "0.01", min = "0", max = "100", @readonly = "readonly", placeholder = " " })
+                }
+                else
+                {
+                    @Html.TextBoxFor(m => m.DiscountPercent,
+                        new { @class = "form-control discount-percent", type = "number", step = "0.01", min = "0", max = "100", placeholder = " " })
+                }
+                <label>Discount (%)</label>
+            </div>
+
+            <div class="col-md-4 form-group floating-field">
+                @Html.TextBoxFor(m => m.TotalPayable,
+                    new { @class = "form-control total-payable", type = "number", step = "0.01", @readonly = "readonly", placeholder = " " })
+                <label>Total Payable</label>
             </div>
 
             <div class="col-md-6 form-group">
-                <label>Product Serial Number</label>
-                @Html.TextBoxFor(m => m.ProductSerialNumber,
-                    new { @class = "form-control" })
+                <label>Remaining Balance</label>
+                <div class="form-control-plaintext remaining-balance">
+                    @(ViewBag.RemainingBalance != null ? String.Format("{0:0.00}", ViewBag.RemainingBalance) : "-")
+                </div>
             </div>
 
-            <div class="col-md-6 form-group">
-                <label>Paid Amount</label>
-                @Html.TextBoxFor(m => m.PaidAmount,
-                    new { @class = "form-control", type = "number", step = "0.01" })
+            <div class="col-md-6 form-group floating-field">
+                @Html.DropDownListFor(m => m.PaymentType,
+                    new List<SelectListItem>
+                    {
+                        new SelectListItem{ Text = "Advance", Value = "Advance" },
+                        new SelectListItem{ Text = "Partial", Value = "Partial" },
+                        new SelectListItem{ Text = "Final", Value = "Final" }
+                    },
+                    "-- Select Payment Type --",
+                    new { @class = "form-control", required = "required" })
+                <label>Payment Type</label>
+            </div>
+
+            <div class="col-md-6 form-group floating-field">
+                @Html.DropDownListFor(m => m.PaymentMode,
+                    new List<SelectListItem>
+                    {
+                        new SelectListItem{ Text = "Cash", Value = "Cash" },
+                        new SelectListItem{ Text = "UPI", Value = "UPI" },
+                        new SelectListItem{ Text = "Bank", Value = "Bank" },
+                        new SelectListItem{ Text = "Cheque", Value = "Cheque" }
+                    },
+                    "-- Select Payment Mode --",
+                    new { @class = "form-control", required = "required" })
+                <label>Payment Mode</label>
+            </div>
+
+            <div class="col-md-6 form-group floating-field" id="paymentReferenceField" style="display:none;">
+                @Html.TextBoxFor(m => m.PaymentReferenceNumber,
+                    new { @class = "form-control", placeholder = " ", id = "PaymentReferenceNumber" })
+                <label id="paymentReferenceLabel">Payment Reference</label>
+            </div>
+
+            <div class="col-md-6 form-group floating-field">
+                @Html.TextBoxFor(m => m.AdvancePaid,
+                    new { @class = "form-control", type = "number", step = "0.01", placeholder = " " })
+                <label>Payment Amount</label>
+                @Html.ValidationMessageFor(m => m.AdvancePaid, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="col-md-12 form-group floating-field">
+                @Html.TextAreaFor(m => m.Remarks,
+                    new { @class = "form-control", rows = 3, placeholder = " " })
+                <label>Remarks</label>
             </div>
 
         </div>
 
-        <br />
-        <button class="btn-primary">Save</button>
-        <a href="/Lead/Index" style="margin-left:10px;">Cancel</a>
+        <div class="form-actions">
+            <button class="@saveButtonClass" @Html.Raw(saveButtonDisabled)>Save</button>
+            <a href="/Lead/Index" class="btn-cancel">Cancel</a>
+        </div>
     }
 </div>
+
+@if (!isLeadLocked)
+{
+    <script>
+        (function () {
+            var leadSelect = document.getElementById('LeadId');
+            if (!leadSelect) return;
+            leadSelect.addEventListener('change', function () {
+                if (this.value) {
+                    window.location.href = '/Transaction/Create?leadId=' + encodeURIComponent(this.value);
+                }
+            });
+        })();
+    </script>
+}
+
+<script>
+(function () {
+    var paymentModeSelect = document.getElementById('PaymentMode');
+    var referenceField = document.getElementById('paymentReferenceField');
+    var referenceInput = document.getElementById('PaymentReferenceNumber');
+    var referenceLabel = document.getElementById('paymentReferenceLabel');
+
+    if (!paymentModeSelect || !referenceField) return;
+
+    function updateReferenceField() {
+        var mode = paymentModeSelect.value;
+        
+        if (mode === 'Cash' || mode === '') {
+            referenceField.style.display = 'none';
+            referenceInput.removeAttribute('required');
+            referenceInput.value = '';
+        } else {
+            referenceField.style.display = 'block';
+            referenceInput.setAttribute('required', 'required');
+            
+            // Update label based on payment mode
+            switch(mode) {
+                case 'Cheque':
+                    referenceLabel.textContent = 'Cheque Number';
+                    break;
+                case 'UPI':
+                    referenceLabel.textContent = 'UPI Transaction ID';
+                    break;
+                case 'Bank':
+                    referenceLabel.textContent = 'Bank Reference Number';
+                    break;
+                default:
+                    referenceLabel.textContent = 'Payment Reference';
+            }
+        }
+    }
+
+    paymentModeSelect.addEventListener('change', updateReferenceField);
+    updateReferenceField(); // Initialize on page load
+})();
+</script>

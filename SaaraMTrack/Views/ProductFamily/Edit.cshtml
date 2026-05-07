@@ -9,20 +9,24 @@
 
     @using (Html.BeginForm())
     {
+        @Html.AntiForgeryToken()
         @Html.HiddenFor(m => m.ProductFamilyId)
 
-        <div class="form-group">
-            <label>Product Family Name</label>
+        <div class="form-group floating-field">
             @Html.TextBoxFor(m => m.ProductFamilyName, new
             {
                 @class = "form-control",
-                required = "required"
+                required = "required",
+                placeholder = " "
             })
+            <label>Product Family Name</label>
         </div>
 
         <br />
-        <button class="btn-primary">Update</button>
-        <a href="/ProductFamily/Index" style="margin-left:10px;">Cancel</a>
+        <div class="form-actions">
+            <button class="btn-primary">Update</button>
+            <a href="/ProductFamily/Index" class="btn-cancel">Cancel</a>
+        </div>
     }
 </div>
 

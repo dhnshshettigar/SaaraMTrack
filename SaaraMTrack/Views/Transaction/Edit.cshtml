@@ -1,0 +1,172 @@
+@model SaaraMTrack.Models.Transaction
+
+@{
+    ViewBag.Title = "Edit Transaction";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card" style="max-width:900px;">
+    <h4>Edit Transaction</h4>
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.TransactionId)
+        @Html.HiddenFor(m => m.InvoiceNumber)
+        <input type="hidden" name="TaxMode" value="@(ViewBag.TaxMode ?? "")" />
+
+        <div class="row">
+
+            <div class="col-md-6 form-group floating-field">
+                @Html.DropDownListFor(m => m.LeadId,
+                    (IEnumerable<SelectListItem>)ViewBag.Leads,
+                    "-- Select Lead --",
+                    new { @class = "form-control", required = "required" })
+                <label>Lead</label>
+            </div>
+
+            <div class="col-md-6 form-group floating-field">
+                @Html.DropDownListFor(m => m.ProductId,
+                    (IEnumerable<SelectListItem>)ViewBag.Products,
+                    "-- Select Product --",
+                    new { @class = "form-control", required = "required" })
+                <label>Product</label>
+            </div>
+
+            <div class="col-md-6 form-group floating-field">
+                @Html.TextBoxFor(m => m.TransactionDate,
+                    new { @class = "form-control", type = "date", required = "required", placeholder = " " })
+                <label>Transaction Date</label>
+            </div>
+
+            <div class="col-md-4 form-group floating-field">
+                @Html.TextBoxFor(m => m.ProductPrice,
+                    new { @class = "form-control product-price", type = "number", step = "0.01", @readonly = "readonly", placeholder = " " })
+                <label>Product Price</label>
+            </div>
+
+            <div class="col-md-4 form-group floating-field">
+                @Html.TextBoxFor(m => m.CgstAmount,
+                    new { @class = "form-control cgst-amount", type = "number", step = "0.01", @readonly = "readonly", placeholder = " " })
+                <label>CGST (9%)</label>
+            </div>
+
+            <div class="col-md-4 form-group floating-field">
+                @Html.TextBoxFor(m => m.SgstAmount,
+                    new { @class = "form-control sgst-amount", type = "number", step = "0.01", @readonly = "readonly", placeholder = " " })
+                <label>SGST (9%)</label>
+            </div>
+
+            <div class="col-md-4 form-group floating-field">
+                @Html.TextBoxFor(m => m.IgstAmount,
+                    new { @class = "form-control igst-amount", type = "number", step = "0.01", @readonly = "readonly", placeholder = " " })
+                <label>IGST (18%)</label>
+            </div>
+
+            <div class="col-md-4 form-group floating-field">
+                @Html.TextBoxFor(m => m.DiscountPercent,
+                    new { @class = "form-control discount-percent", type = "number", step = "0.01", min = "0", max = "100", @readonly = "readonly", placeholder = " " })
+                <label>Discount (%)</label>
+            </div>
+
+            <div class="col-md-4 form-group floating-field">
+                @Html.TextBoxFor(m => m.TotalPayable,
+                    new { @class = "form-control total-payable", type = "number", step = "0.01", @readonly = "readonly", placeholder = " " })
+                <label>Total Payable</label>
+            </div>
+
+            <div class="col-md-6 form-group floating-field">
+                @Html.TextBoxFor(m => m.AdvancePaid,
+                    new { @class = "form-control", type = "number", step = "0.01", placeholder = " " })
+                <label>Payment Amount</label>
+            </div>
+
+            <div class="col-md-6 form-group floating-field">
+                @Html.DropDownListFor(m => m.PaymentType,
+                    new List<SelectListItem>
+                    {
+                        new SelectListItem{ Text = "Advance", Value = "Advance" },
+                        new SelectListItem{ Text = "Partial", Value = "Partial" },
+                        new SelectListItem{ Text = "Final", Value = "Final" }
+                    },
+                    "-- Select Payment Type --",
+                    new { @class = "form-control", required = "required" })
+                <label>Payment Type</label>
+            </div>
+
+            <div class="col-md-6 form-group floating-field">
+                @Html.DropDownListFor(m => m.PaymentMode,
+                    new List<SelectListItem>
+                    {
+                        new SelectListItem{ Text = "Cash", Value = "Cash" },
+                        new SelectListItem{ Text = "UPI", Value = "UPI" },
+                        new SelectListItem{ Text = "Bank", Value = "Bank" },
+                        new SelectListItem{ Text = "Cheque", Value = "Cheque" }
+                    },
+                    "-- Select Payment Mode --",
+                    new { @class = "form-control", required = "required" })
+                <label>Payment Mode</label>
+            </div>
+
+            <div class="col-md-6 form-group floating-field" id="paymentReferenceField" style="display:none;">
+                @Html.TextBoxFor(m => m.PaymentReferenceNumber,
+                    new { @class = "form-control", placeholder = " ", id = "PaymentReferenceNumber" })
+                <label id="paymentReferenceLabel">Payment Reference</label>
+            </div>
+
+            <div class="col-md-12 form-group floating-field">
+                @Html.TextAreaFor(m => m.Remarks,
+                    new { @class = "form-control", rows = 3, placeholder = " " })
+                <label>Remarks</label>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button class="btn-primary">Update</button>
+            <a href="/Transaction/Index?leadId=@(ViewBag.LeadId ?? Model.LeadId)" class="btn-cancel">Cancel</a>
+        </div>
+    }
+</div>
+
+<script>
+(function () {
+    var paymentModeSelect = document.getElementById('PaymentMode');
+    var referenceField = document.getElementById('paymentReferenceField');
+    var referenceInput = document.getElementById('PaymentReferenceNumber');
+    var referenceLabel = document.getElementById('paymentReferenceLabel');
+
+    if (!paymentModeSelect || !referenceField) return;
+
+    function updateReferenceField() {
+        var mode = paymentModeSelect.value;
+        
+        if (mode === 'Cash' || mode === '') {
+            referenceField.style.display = 'none';
+            referenceInput.removeAttribute('required');
+            referenceInput.value = '';
+        } else {
+            referenceField.style.display = 'block';
+            referenceInput.setAttribute('required', 'required');
+            
+            // Update label based on payment mode
+            switch(mode) {
+                case 'Cheque':
+                    referenceLabel.textContent = 'Cheque Number';
+                    break;
+                case 'UPI':
+                    referenceLabel.textContent = 'UPI Transaction ID';
+                    break;
+                case 'Bank':
+                    referenceLabel.textContent = 'Bank Reference Number';
+                    break;
+                default:
+                    referenceLabel.textContent = 'Payment Reference';
+            }
+        }
+    }
+
+    paymentModeSelect.addEventListener('change', updateReferenceField);
+    updateReferenceField(); // Initialize on page load
+})();
+</script>

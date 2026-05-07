@@ -3,62 +3,468 @@
 @{
     ViewBag.Title = "Activities";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    int role = Session["UserType"] != null ? (int)Session["UserType"] : 0;
 }
 
 <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h4>Activities</h4>
-        <a href="/Activity/Create?leadId=@ViewBag.LeadId" class="btn-primary">+ New Activity</a>
+    <div class="d-flex justify-content-between align-items-center mb-3" style="display: flex !important; justify-content: space-between !important; align-items: center !important;">
+        <h4 class="mb-0">Activities</h4>
+        <div style="display: flex; gap: 8px;">
+            <a href="/Activity/ExportToExcel?leadId=@ViewBag.LeadId" class="btn btn-success btn-sm" style="display: inline-flex; align-items: center; background-color: #28a745; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="vertical-align: middle; margin-right: 4px;">
+                    <path d="M5.884 6.68a.5.5 0 1 0-.768.64L7.349 10l-2.233 2.68a.5.5 0 0 0 .768.64L8 10.781l2.116 2.54a.5.5 0 0 0 .768-.641L8.651 10l2.233-2.68a.5.5 0 0 0-.768-.64L8 9.219l-2.116-2.54z"/>
+                    <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                </svg>
+                Export to Excel
+            </a>
+            <a href="/Activity/Create?leadId=@ViewBag.LeadId" class="btn btn-primary btn-sm">
+                + New Activity
+            </a>
+        </div>
     </div>
 
-    <table class="table-card">
-        <thead>
-            <tr>
-                <th>Date</th>
-                <th>Details</th>
-                <th>Next Action</th>
-                <th>Next Action Date</th>
-                <th>Status</th>
-                <th>Created By</th>
-                <th style="width:120px;">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model != null && Model.Any())
-            {
-                foreach (var a in Model)
+    <div class="table-responsive data-table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>Customer Notes</th>
+                    <th>Images</th>
+                    <th>Next Action</th>
+                    <th>Next Action Date</th>
+                    <th>Status</th>
+                    <th>Created By</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var a in Model)
+                    {
+                        <tr>
+                            <td>@a.ActivityDate.ToString("dd-MM-yyyy")</td>
+                            <td>@a.Details</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(a.Images))
+                                {
+                                    var images = a.Images.Split(',');
+                                    var imageCount = images.Where(img => !string.IsNullOrWhiteSpace(img)).Count();
+                                    <button type="button" class="btn btn-sm btn-outline-primary view-images-btn" 
+                                            data-activity-id="@a.ActivityId"
+                                            data-images="@a.Images"
+                                            onclick="showImageModal(this)">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="vertical-align: middle;">
+                                            <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+                                            <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+                                        </svg>
+                                        View Images (@imageCount)
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No images</span>
+                                }
+                            </td>
+                            <td>@a.NextAction</td>
+                            <td>
+                                @(a.NextActionDate.HasValue
+                                    ? a.NextActionDate.Value.ToString("dd-MM-yyyy")
+                                    : "-")
+                            </td>
+                            <td>@a.LeadStatus</td>
+                            <td>@a.CreatedByName</td>
+                            <td class="action-cell text-nowrap text-end">
+                                <div class="action-menu">
+                                    <button type="button" class="action-menu-toggle" aria-label="Open actions">
+                                        <span class="action-dots">&#8942;</span>
+                                    </button>
+                                    <div class="action-menu-items">
+                                        <a href="/Activity/Edit?id=@a.ActivityId&leadId=@ViewBag.LeadId" class="action-menu-item">
+                                            <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                                <path d="M12 20h9" />
+                                                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                                            </svg>
+                                            Edit
+                                        </a>
+                                        @if (role == 1 || role == 2)
+                                        {
+                                            <form method="post" action="/Activity/Delete" style="display:inline;" onsubmit="return confirm('Delete this activity?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@a.ActivityId" />
+                                                <input type="hidden" name="leadId" value="@ViewBag.LeadId" />
+                                                <button type="submit" class="action-menu-item text-danger" style="border:none; background:none; width:100%; text-align:left; padding: 8px 16px; cursor: pointer;">
+                                                    <svg viewBox="0 0 24 24" class="action-menu-icon" stroke="currentColor" stroke-width="2" fill="none">
+                                                        <polyline points="3 6 5 6 21 6" />
+                                                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                                                        <path d="M10 11v6" />
+                                                        <path d="M14 11v6" />
+                                                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                                                    </svg>
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
                 {
                     <tr>
-                        <td>@a.ActivityDate.ToString("dd-MM-yyyy")</td>
-                        <td>@a.Details</td>
-                        <td>@a.NextAction</td>
-                        <td>
-                            @(a.NextActionDate.HasValue
-                                ? a.NextActionDate.Value.ToString("dd-MM-yyyy")
-                                : "-")
-                        </td>
-                        <td>@a.LeadStatus</td>
-                        <td>@a.CreatedByName</td>
-                        <td>
-                            <a href="/Activity/Delete?id=@a.ActivityId&leadId=@ViewBag.LeadId"
-                               onclick="return confirm('Delete this activity?');">
-                                Delete
-                            </a>
+                        <td colspan="8" class="text-center text-muted">
+                            No activities found for this lead.
                         </td>
                     </tr>
                 }
-            }
-            else
+            </tbody>
+        </table>
+    </div>
+
+    <!-- MOBILE CARDS -->
+    <div class="mobile-data-list">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var a in Model)
             {
-                <tr>
-                    <td colspan="7" style="text-align:center;">
-                        No activities found for this lead.
-                    </td>
-                </tr>
+                <div class="mobile-data-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">@a.ActivityDate.ToString("dd-MM-yyyy")</h3>
+                            <div class="card-subtitle">By: @a.CreatedByName</div>
+                        </div>
+                        <span class="status-badge badge-default">@a.LeadStatus</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="data-row">
+                            <span class="data-label">Notes</span>
+                            <span class="data-value">@a.Details</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Next Action</span>
+                            <span class="data-value">@a.NextAction</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Next Due</span>
+                            <span class="data-value">@(a.NextActionDate.HasValue ? a.NextActionDate.Value.ToString("dd-MM-yyyy") : "-")</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(a.Images))
+                        {
+                            var images = a.Images.Split(',');
+                            var imageCount = images.Where(img => !string.IsNullOrWhiteSpace(img)).Count();
+                            <div class="data-row mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary view-images-btn w-100" 
+                                        data-activity-id="@a.ActivityId"
+                                        data-images="@a.Images"
+                                        onclick="showImageModal(this)">
+                                    View Images (@imageCount)
+                                </button>
+                            </div>
+                        }
+                    </div>
+                    <div class="card-actions">
+                        <a href="/Activity/Edit?id=@a.ActivityId&leadId=@ViewBag.LeadId" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        @if (role == 1 || role == 2)
+                        {
+                            <form method="post" action="/Activity/Delete" style="display:inline;" onsubmit="return confirm('Delete this activity?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@a.ActivityId" />
+                                <input type="hidden" name="leadId" value="@ViewBag.LeadId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        }
+                    </div>
+                </div>
             }
-        </tbody>
-    </table>
+        }
+        else
+        {
+            <div class="text-center text-muted">No activities found for this lead.</div>
+        }
+    </div>
 
     <br />
     <a href="/Lead/Index">← Back to Leads</a>
 </div>
+
+<!-- Image Gallery Modal -->
+<div id="imageGalleryModal" class="image-modal" style="display: none;">
+    <div class="image-modal-backdrop" onclick="closeImageModal()"></div>
+    <div class="image-modal-content">
+        <div class="image-modal-header">
+            <h5>Activity Images</h5>
+            <button type="button" class="image-modal-close" onclick="closeImageModal()">&times;</button>
+        </div>
+        <div class="image-modal-body">
+            <div id="imageGalleryGrid" class="image-gallery-grid">
+                <!-- Images will be loaded here dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .image-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .image-modal-backdrop {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+    }
+
+    .image-modal-content {
+        position: relative;
+        background: white;
+        border-radius: 8px;
+        max-width: 90%;
+        max-height: 90vh;
+        width: 900px;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @@keyframes modalSlideIn {
+        from {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .image-modal-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .image-modal-header h5 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .image-modal-close {
+        background: none;
+        border: none;
+        font-size: 2rem;
+        line-height: 1;
+        color: #666;
+        cursor: pointer;
+        padding: 0;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        transition: all 0.2s;
+    }
+
+    .image-modal-close:hover {
+        background-color: #f5f5f5;
+        color: #333;
+    }
+
+    .image-modal-body {
+        padding: 24px;
+        overflow-y: auto;
+        max-height: calc(90vh - 80px);
+    }
+
+    .image-gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .image-gallery-item {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+        background: #f8f9fa;
+    }
+
+    .image-gallery-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .image-gallery-item img {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        display: block;
+        cursor: pointer;
+    }
+
+    .image-gallery-item-actions {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+        padding: 12px;
+        display: flex;
+        gap: 8px;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+
+    .image-gallery-item:hover .image-gallery-item-actions {
+        opacity: 1;
+    }
+
+    .image-action-btn {
+        flex: 1;
+        padding: 8px 12px;
+        border: none;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.9);
+        color: #333;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.2s;
+    }
+
+    .image-action-btn:hover {
+        background: white;
+        transform: translateY(-2px);
+    }
+
+    .image-action-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+    }
+
+    .btn-outline-primary.view-images-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    @@media (max-width: 768px) {
+        .image-gallery-grid {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .image-gallery-item img {
+            height: 150px;
+        }
+
+        .image-modal-content {
+            max-width: 95%;
+            max-height: 95vh;
+        }
+    }
+</style>
+
+<script>
+    function showImageModal(button) {
+        var images = button.getAttribute('data-images');
+        var imageArray = images.split(',').filter(function(img) {
+            return img && img.trim() !== '';
+        });
+
+        var modal = document.getElementById('imageGalleryModal');
+        var gallery = document.getElementById('imageGalleryGrid');
+        
+        // Clear previous images
+        gallery.innerHTML = '';
+
+        // Add each image to the gallery
+        imageArray.forEach(function(imageName) {
+            var trimmedName = imageName.trim();
+            var imageUrl = '@Url.Content("~/Uploads/ActivityImages/")' + trimmedName;
+            
+            var itemDiv = document.createElement('div');
+            itemDiv.className = 'image-gallery-item';
+            
+            itemDiv.innerHTML = 
+                '<img src="' + imageUrl + '" alt="Activity Image" onclick="openImageInNewTab(this.src)">' +
+                '<div class="image-gallery-item-actions">' +
+                    '<button class="image-action-btn" onclick="openImageInNewTab(\'' + imageUrl + '\')">' +
+                        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">' +
+                            '<path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>' +
+                            '<path d="M8 1a2.5 2.5 0 0 1 2.5 2.5V4h-5v-.5A2.5 2.5 0 0 1 8 1zm3.5 3v-.5a3.5 3.5 0 1 0-7 0V4H1v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4h-3.5z"/>' +
+                        '</svg>' +
+                        'View' +
+                    '</button>' +
+                    '<button class="image-action-btn" onclick="downloadImage(\'' + imageUrl + '\', \'' + trimmedName + '\')">' +
+                        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">' +
+                            '<path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>' +
+                            '<path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>' +
+                        '</svg>' +
+                        'Download' +
+                    '</button>' +
+                '</div>';
+            
+            gallery.appendChild(itemDiv);
+        });
+
+        // Show modal
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeImageModal() {
+        var modal = document.getElementById('imageGalleryModal');
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+
+    function openImageInNewTab(imageUrl) {
+        window.open(imageUrl, '_blank');
+    }
+
+    function downloadImage(imageUrl, imageName) {
+        var link = document.createElement('a');
+        link.href = imageUrl;
+        link.download = imageName;
+        link.target = '_blank';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeImageModal();
+        }
+    });
+</script>

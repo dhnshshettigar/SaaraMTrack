@@ -1,73 +1,419 @@
-﻿@model IEnumerable<SaaraMTrack.Models.Lead>
+@model SaaraMTrack.Models.PagedResult<SaaraMTrack.Models.Lead>
 
 @{
     ViewBag.Title = "Leads";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    int role = Session["UserType"] != null ? (int)Session["UserType"] : 0;
 }
-
+@if (TempData["TransactionError"] != null)
+{
+    <div class="alert alert-warning">
+        @TempData["TransactionError"]
+    </div>
+}
+@if (ViewBag.ViewMode == "activities")
+{
+    <div class="alert alert-info">
+        Select a lead to view or add activities.
+    </div>
+}
+else if (ViewBag.ViewMode == "transactions")
+{
+    <div class="alert alert-info">
+        Select a lead to manage transactions.
+    </div>
+}
+<head>
+    <link href="~/Content/Site.css" rel="stylesheet" />
+</head>
 <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h4>Lead Details</h4>
-        <a href="/Lead/Create" class="btn-primary">+ Add Lead</a>
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Lead Details</h4>
+        <a href="/Lead/Create" class="btn btn-primary btn-sm">
+            + Add Lead
+        </a>
     </div>
 
-    <table class="table-card">
-        <thead>
-            <tr>
-                <th>Lead Name</th>
-                <th>Area</th>
-                <th>Product</th>
-                <th>Company</th>
-                <th>Contact Person</th>
-                <th>Mobile</th>
-                <th>Email</th>
-                <th>Start Date</th>
-                <th>Status</th>
-                <th>Last Activity</th>
-                <th style="width:150px;">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model != null && Model.Any())
-            {
-                foreach (var lead in Model)
+    <form method="get" class="mb-2">
+        <input type="hidden" name="view" value="@ViewBag.ViewMode" />
+        <label class="small me-2">Show</label>
+        <select name="pageSize"
+                onchange="this.form.submit()"
+                class="form-select form-select-sm d-inline-block"
+                style="width:80px;">
+            <option value="10" @(Model.PageSize == 10 ? "selected" : "")>10</option>
+            <option value="25" @(Model.PageSize == 25 ? "selected" : "")>25</option>
+            <option value="50" @(Model.PageSize == 50 ? "selected" : "")>50</option>
+        </select>
+    </form>
+
+    <!-- TABLE -->
+    <div class="table-responsive data-table-responsive">
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Lead</th>
+                    <th class="d-none d-lg-table-cell">Product</th>
+                    <th class="d-none d-lg-table-cell">Contact</th>
+                    <th class="d-none d-lg-table-cell">Mobile</th>
+                    <th class="d-none d-lg-table-cell">Email</th>
+                    <th class="d-none d-md-table-cell">Start Date</th>
+                    <th>Status</th>
+                    <th class="d-none d-md-table-cell">Last Activity</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Items.Any())
                 {
-                    <tr>
-                        <td>@lead.LeadName</td>
-                        <td>@lead.AreaName</td>
-                        <td>@lead.ProductName</td>
-                        <td>@lead.CompanyName</td>
-                        <td>@lead.ContactPerson</td>
-                        <td>@lead.MobileNumber</td>
-                        <td>@lead.EmailId</td>
-                        <td>@lead.StartDate.ToString("dd-MM-yyyy")</td>
-                        <td>@lead.CurrentStatus</td>
-                        <td>
-                            @(lead.LastActivityDate.HasValue
+                    var allowedStatuses = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                    {
+                        "Won",
+                        "Implemented",
+                        "Paid"
+                    };
+
+                    foreach (var lead in Model.Items)
+                    {
+                        var isTransactionAllowed = allowedStatuses.Contains(lead.CurrentStatus ?? "");
+                        var statusClass = "badge-default";
+
+                        switch ((lead.CurrentStatus ?? "").ToLower())
+                        {
+                            case "qualified":
+                                statusClass = "badge-warm";
+                                break;
+                            case "demo scheduled":
+                                statusClass = "badge-demo";
+                                break;
+                            case "demo completed":
+                                statusClass = "badge-demo-over";
+                                break;
+                            case "proposal sent":
+                                statusClass = "badge-order";
+                                break;
+                            case "negotiation":
+                                statusClass = "badge-hot";
+                                break;
+                            case "won":
+                                statusClass = "badge-implemented";
+                                break;
+                            case "lost":
+                                statusClass = "badge-cold";
+                                break;
+                            case "implemented":
+                                statusClass = "badge-implemented";
+                                break;
+                            case "paid":
+                                statusClass = "badge-willpay";
+                                break;
+                            default:
+                                statusClass = "badge-default";
+                                break;
+                        }
+                        <tr>
+
+                            <!-- Lead Name (always visible) -->
+                            <td>
+                                <strong>@lead.LeadName</strong>
+                            </td>
+
+                            <td class="d-none d-lg-table-cell">@lead.ProductName</td>
+                            <td class="d-none d-lg-table-cell">@lead.ContactPerson</td>
+                            <td class="d-none d-lg-table-cell">@lead.MobileNumber</td>
+                            <td class="d-none d-lg-table-cell">@lead.EmailId</td>
+
+                            <td class="d-none d-md-table-cell">
+                                @lead.StartDate.ToString("dd-MM-yyyy")
+                            </td>
+
+                            <!-- Status -->
+                            <td>
+                                <span class="status-badge @statusClass">@lead.CurrentStatus</span>
+                            </td>
+
+                            <!-- Last Activity -->
+                            <td class="d-none d-md-table-cell">
+                                @(lead.LastActivityDate.HasValue
                                 ? lead.LastActivityDate.Value.ToString("dd-MM-yyyy")
                                 : "-")
-                        </td>
+                            </td>
 
-                        <td>
-                            <a href="/Lead/Edit/@lead.LeadId">Edit</a> |
-                            <a href="/Activity/Index?leadId=@lead.LeadId">Activities</a> |
-                            <a href="/Transaction/Index?leadId=@lead.LeadId">Transactions</a> |
-                            <a href="/Lead/Delete/@lead.LeadId"
-                               onclick="return confirm('Are you sure you want to delete this lead?');">
-                                Delete
-                            </a>
+                            <!-- Actions -->
+                            <td class="action-cell text-nowrap">
+                                <div class="action-menu">
+                                    <button type="button" class="lead-toggle" data-lead-id="@lead.LeadId" aria-label="Toggle lead details">&#9662;</button>
+                                    <button type="button" class="action-menu-toggle" aria-label="Open actions">
+                                        <span class="action-dots">&#8942;</span>
+                                    </button>
+                                    <div class="action-menu-items">
+                                        <a href="/Lead/Edit/@lead.LeadId" class="action-menu-item">
+                                            <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                                <path d="M12 20h9" />
+                                                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                                            </svg>
+                                            Edit
+                                        </a>
+                                        <a href="javascript:void(0)" class="action-menu-item ai-suggest-btn" data-lead-id="@lead.LeadId">
+                                            <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                                <path d="M9 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" />
+                                                <path d="M15 19a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" />
+                                                <path d="M11.6 9.8l1.8 4.4" />
+                                            </svg>
+                                            AI Suggest
+                                        </a>
+                                        <a href="/Activity/Index?leadId=@lead.LeadId" class="action-menu-item">
+                                            <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                                <path d="M3 5h18" />
+                                                <path d="M3 12h18" />
+                                                <path d="M3 19h18" />
+                                            </svg>
+                                            Activities
+                                        </a>
+                                        @if (isTransactionAllowed)
+                                        {
+                                            <a href="/Transaction/Index?leadId=@lead.LeadId" class="action-menu-item">
+                                                <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                                                    <line x1="2" y1="10" x2="22" y2="10" />
+                                                </svg>
+                                                Transactions
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="action-menu-item disabled" title="Transactions are available after the lead is marked Won or Implemented">
+                                                <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                                    <rect x="2" y="5" width="20" height="14" rx="2" />
+                                                    <line x1="2" y1="10" x2="22" y2="10" />
+                                                </svg>
+                                                Transactions
+                                            </span>
+                                        }
+                                        @if (role == 1 || role == 2)
+                                        {
+                                            <form method="post" action="/Lead/Delete/@lead.LeadId" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this lead?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="action-menu-item text-danger" style="border:none; background:none; width:100%; text-align:left; padding: 8px 16px; cursor: pointer;">
+                                                    <svg viewBox="0 0 24 24" class="action-menu-icon" stroke="currentColor" stroke-width="2" fill="none">
+                                                        <polyline points="3 6 5 6 21 6" />
+                                                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                                                        <path d="M10 11v6" />
+                                                        <path d="M14 11v6" />
+                                                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                                                    </svg>
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+
+                        </tr>
+                        <tr class="lead-details-row" data-lead-id="@lead.LeadId">
+                            <td colspan="9">
+                                <div class="lead-details">
+                                    <div class="detail-item"><span class="detail-label">Area:</span> @lead.AreaName</div>
+                                    <div class="detail-item"><span class="detail-label">Company Address:</span> @lead.CompanyAddress</div>
+                                    <div class="detail-item"><span class="detail-label">State:</span> @(string.IsNullOrWhiteSpace(lead.State) ? "-" : lead.State)</div>
+                                    <div class="detail-item"><span class="detail-label">GSTIN:</span> @(string.IsNullOrWhiteSpace(lead.GSTIN) ? "-" : lead.GSTIN)</div>
+                                    <div class="detail-item"><span class="detail-label">Alternate Mobile:</span> @lead.AlternateMobileNumber</div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted">
+                            No leads found.
                         </td>
                     </tr>
                 }
-            }
-            else
+            </tbody>
+
+        </table>
+    </div>
+
+    <!-- MOBILE CARDS -->
+    <div class="mobile-data-list">
+        @if (Model != null && Model.Items.Any())
+        {
+            var allowedStatuses = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
-                <tr>
-                    <td colspan="9" style="text-align:center;">
-                        No leads found.
-                    </td>
-                </tr>
+                "Won", "Implemented", "Paid"
+            };
+
+            foreach (var lead in Model.Items)
+            {
+                var isTransactionAllowed = allowedStatuses.Contains(lead.CurrentStatus ?? "");
+                var statusClass = "badge-default";
+
+                switch ((lead.CurrentStatus ?? "").ToLower())
+                {
+                    case "qualified": statusClass = "badge-warm"; break;
+                    case "demo scheduled": statusClass = "badge-demo"; break;
+                    case "demo completed": statusClass = "badge-demo-over"; break;
+                    case "proposal sent": statusClass = "badge-order"; break;
+                    case "negotiation": statusClass = "badge-hot"; break;
+                    case "won": statusClass = "badge-implemented"; break;
+                    case "lost": statusClass = "badge-cold"; break;
+                    case "implemented": statusClass = "badge-implemented"; break;
+                    case "paid": statusClass = "badge-willpay"; break;
+                    default: statusClass = "badge-default"; break;
+                }
+
+                <div class="mobile-data-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">@lead.LeadName</h3>
+                            <div class="card-subtitle">@lead.ContactPerson - @lead.MobileNumber</div>
+                        </div>
+                        <span class="status-badge @statusClass">@lead.CurrentStatus</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="data-row">
+                            <span class="data-label">Product</span>
+                            <span class="data-value">@lead.ProductName</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Start Date</span>
+                            <span class="data-value">@lead.StartDate.ToString("dd-MM-yyyy")</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Last Activity</span>
+                            <span class="data-value">@(lead.LastActivityDate.HasValue ? lead.LastActivityDate.Value.ToString("dd-MM-yyyy") : "-")</span>
+                        </div>
+                    </div>
+                    <div class="card-actions" style="display:flex; flex-wrap:nowrap; gap:8px;">
+                        <a href="/Activity/Index?leadId=@lead.LeadId" class="btn btn-sm btn-outline-primary" style="flex:1;">Activities</a>
+                        <div class="action-menu">
+                            <button type="button" class="btn btn-sm btn-outline-secondary action-menu-toggle" aria-label="Open actions" style="height:100%; border-radius:8px; width:44px; display:flex; align-items:center; justify-content:center;">
+                                &#8942;
+                            </button>
+                            <div class="action-menu-items">
+                                <a href="/Lead/Edit/@lead.LeadId" class="action-menu-item">
+                                    <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                        <path d="M12 20h9" />
+                                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                                    </svg>
+                                    Edit
+                                </a>
+                                <a href="javascript:void(0)" class="action-menu-item ai-suggest-btn" data-lead-id="@lead.LeadId">
+                                    <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                        <path d="M9 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" />
+                                        <path d="M15 19a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" />
+                                        <path d="M11.6 9.8l1.8 4.4" />
+                                    </svg>
+                                    AI Suggest
+                                </a>
+                                @if (isTransactionAllowed)
+                                {
+                                    <a href="/Transaction/Index?leadId=@lead.LeadId" class="action-menu-item">
+                                        <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                            <rect x="2" y="5" width="20" height="14" rx="2" />
+                                            <line x1="2" y1="10" x2="22" y2="10" />
+                                        </svg>
+                                        Transactions
+                                    </a>
+                                }
+                                @if (role == 1 || role == 2)
+                                {
+                                    <form method="post" action="/Lead/Delete/@lead.LeadId" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this lead?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="action-menu-item text-danger" style="border:none; background:none; width:100%; text-align:left; padding: 8px 16px; cursor: pointer;">
+                                            <svg viewBox="0 0 24 24" class="action-menu-icon" stroke="currentColor" stroke-width="2" fill="none">
+                                                <polyline points="3 6 5 6 21 6" />
+                                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                                                <path d="M10 11v6" />
+                                                <path d="M14 11v6" />
+                                                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                                            </svg>
+                                            Delete
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
             }
-        </tbody>
-    </table>
+        }
+        else
+        {
+            <div class="text-center text-muted">No leads found.</div>
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap">
+            <div class="text-muted small">Page @Model.CurrentPage of @Model.TotalPages</div>
+            <nav>
+                @Html.Partial("_Pagination", Model)
+            </nav>
+        </div>
+    }
 </div>
+
+<div class="modal fade" id="aiSuggestModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">AI Next Action Suggestion</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="aiSuggestText" style="white-space:pre-wrap; line-height:1.5;">Loading...</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var modalEl = document.getElementById('aiSuggestModal');
+        var textEl = document.getElementById('aiSuggestText');
+        if (!modalEl || !textEl) return;
+
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('.ai-suggest-btn');
+            if (!btn) return;
+
+            e.preventDefault();
+            var leadId = btn.getAttribute('data-lead-id');
+            if (!leadId) return;
+
+            textEl.textContent = 'Generating suggestion...';
+            var modal = new bootstrap.Modal(modalEl);
+            modal.show();
+
+            fetch('/Lead/SuggestNextAction?leadId=' + encodeURIComponent(leadId), {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data && data.success) {
+                        textEl.textContent = data.text || 'No suggestion generated.';
+                    } else {
+                        textEl.textContent = (data && data.message) ? data.message : 'Failed to generate suggestion.';
+                    }
+                })
+                .catch(function () {
+                    textEl.textContent = 'Error while connecting to AI service.';
+                });
+        });
+    })();
+</script>

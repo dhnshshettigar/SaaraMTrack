@@ -1,4 +1,4 @@
-﻿@model IEnumerable<SaaraMTrack.Models.ActivityReport>
+@model SaaraMTrack.Models.ActivityReportViewModel
 
 @{
     ViewBag.Title = "Activity Report";
@@ -42,67 +42,124 @@
 
             <div class="col-md-3 form-group">
                 <label>Tran Date From</label>
-                <input type="date" name="tranDateFrom" class="form-control" />
+                <input type="date" name="tranDateFrom" class="form-control" value="@(Model.TranDateFrom?.ToString("yyyy-MM-dd"))" />
             </div>
 
             <div class="col-md-3 form-group">
                 <label>Tran Date To</label>
-                <input type="date" name="tranDateTo" class="form-control" />
+                <input type="date" name="tranDateTo" class="form-control" value="@(Model.TranDateTo?.ToString("yyyy-MM-dd"))" />
             </div>
 
             <div class="col-md-3 form-group">
                 <label>Next Action Date From</label>
-                <input type="date" name="nextActionDateFrom" class="form-control" />
+                <input type="date" name="nextActionDateFrom" class="form-control" value="@(Model.NextActionDateFrom?.ToString("yyyy-MM-dd"))" />
             </div>
 
             <div class="col-md-3 form-group">
                 <label>Next Action Date To</label>
-                <input type="date" name="nextActionDateTo" class="form-control" />
+                <input type="date" name="nextActionDateTo" class="form-control" value="@(Model.NextActionDateTo?.ToString("yyyy-MM-dd"))" />
             </div>
 
             <div class="col-md-4 form-group">
                 <label>Lead Name</label>
-                <input type="text" name="leadName" class="form-control" />
+                <input type="text" name="leadName" class="form-control" value="@Model.LeadName" />
             </div>
 
-            <div class="col-md-8 form-group" style="margin-top:25px;">
-                <button type="submit" class="btn-primary">Refresh</button>
-                <a href="/ActivityReport/Index" class="btn-secondary" style="margin-left:10px;">
-                    Clear
-                </a>
+            <div class="col-12 form-group" style="margin-top:25px;">
+                <div class="report-actions">
+                    <button type="submit" class="btn btn-primary">Refresh</button>
+                    <a href="/ActivityReport/Index" class="btn btn-cancel">Clear</a>
+                    @if (Model != null && Model.Reports.Any())
+                    {
+                        <a class="btn btn-success" href="@Url.Action("ExportToExcel", new {
+                            areaId = Model.AreaId,
+                            userId = Model.UserId,
+                            groupId = Model.GroupId,
+                            leadStatus = Model.LeadStatus,
+                            tranDateFrom = Model.TranDateFrom,
+                            tranDateTo = Model.TranDateTo,
+                            nextActionDateFrom = Model.NextActionDateFrom,
+                            nextActionDateTo = Model.NextActionDateTo,
+                            leadName = Model.LeadName
+                        })">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M5.884 6.68a.5.5 0 1 0-.768.64L7.349 10l-2.233 2.68a.5.5 0 0 0 .768.64L8 10.781l2.116 2.54a.5.5 0 0 0 .768-.641L8.651 10l2.233-2.68a.5.5 0 0 0-.768-.64L8 9.219l-2.116-2.54z"/>
+                                <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                            </svg>
+                            Export to Excel
+                        </a>
+                        <a class="btn btn-primary" href="@Url.Action("DownloadPdf", new {
+                            areaId = Model.AreaId,
+                            userId = Model.UserId,
+                            groupId = Model.GroupId,
+                            leadStatus = Model.LeadStatus,
+                            tranDateFrom = Model.TranDateFrom,
+                            tranDateTo = Model.TranDateTo,
+                            nextActionDateFrom = Model.NextActionDateFrom,
+                            nextActionDateTo = Model.NextActionDateTo,
+                            leadName = Model.LeadName
+                        })">Download PDF</a>
+                    }
+                    else
+                    {
+                        <span class="btn btn-secondary btn-disabled">Export to Excel</span>
+                        <span class="btn btn-secondary btn-disabled">Download PDF</span>
+                    }
+                </div>
             </div>
 
         </div>
     </form>
 
+    <form method="get" class="mb-2">
+        <input type="hidden" name="areaId" value="@Model.AreaId" />
+        <input type="hidden" name="userId" value="@Model.UserId" />
+        <input type="hidden" name="groupId" value="@Model.GroupId" />
+        <input type="hidden" name="leadStatus" value="@Model.LeadStatus" />
+        <input type="hidden" name="tranDateFrom" value="@(Model.TranDateFrom?.ToString("yyyy-MM-dd"))" />
+        <input type="hidden" name="tranDateTo" value="@(Model.TranDateTo?.ToString("yyyy-MM-dd"))" />
+        <input type="hidden" name="nextActionDateFrom" value="@(Model.NextActionDateFrom?.ToString("yyyy-MM-dd"))" />
+        <input type="hidden" name="nextActionDateTo" value="@(Model.NextActionDateTo?.ToString("yyyy-MM-dd"))" />
+        <input type="hidden" name="leadName" value="@Model.LeadName" />
+        <label class="small me-2">Show</label>
+        <select name="pageSize"
+                onchange="this.form.submit()"
+                class="form-select form-select-sm d-inline-block"
+                style="width:80px;">
+            <option value="10" @(Model.PageSize == 10 ? "selected" : "")>10</option>
+            <option value="25" @(Model.PageSize == 25 ? "selected" : "")>25</option>
+            <option value="50" @(Model.PageSize == 50 ? "selected" : "")>50</option>
+        </select>
+    </form>
+
     <hr />
 
     <!-- REPORT TABLE -->
-    <table class="table-card">
-        <thead>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
             <tr>
                 <th>User</th>
                 <th>Group</th>
-                <th>Area</th>
                 <th>Lead</th>
                 <th>Tran Date</th>
                 <th>Next Action Date</th>
                 <th>Next Action</th>
                 <th>Edit Date</th>
-                <th>Other Users</th>
                 <th>Status</th>
-                <th>Remarks</th>
+                <th class="text-end">Action</th>
             </tr>
         </thead>
         <tbody>
-            @if (Model != null && Model.Any())
+            @if (Model != null && Model.Reports.Any())
             {
-                foreach (var r in Model)
+                var rowIndex = 0;
+                foreach (var r in Model.Reports)
                 {
+                    rowIndex++;
                     <tr>
                         <td>@r.UserName</td>
                         <td>@r.GroupName</td>
-                        <td>@r.AreaName</td>
                         <td>@r.LeadName</td>
                         <td>@r.ActivityDate.ToString("dd-MM-yyyy")</td>
                         <td>
@@ -112,20 +169,46 @@
                         </td>
                         <td>@r.NextAction</td>
                         <td>@r.CreatedDate.ToString("dd-MM-yyyy")</td>
-                        <td>@r.OtherUsers</td>
                         <td>@r.LeadStatus</td>
-                        <td>@r.Remarks</td>
+                        <td class="action-cell text-nowrap text-end">
+                            <button type="button" class="lead-toggle" data-lead-id="@rowIndex" aria-label="Toggle details">&#9662;</button>
+                        </td>
+                    </tr>
+                    <tr class="lead-details-row" data-lead-id="@rowIndex">
+                        <td colspan="9">
+                            <div class="lead-details">
+                                <div class="detail-item"><span class="detail-label">Area:</span> @r.AreaName</div>
+                                <div class="detail-item"><span class="detail-label">Other Users:</span> @r.OtherUsers</div>
+                                <div class="detail-item"><span class="detail-label">Remarks:</span> @r.Remarks</div>
+                            </div>
+                        </td>
                     </tr>
                 }
             }
             else
             {
                 <tr>
-                    <td colspan="11" style="text-align:center;">
+                    <td colspan="9" style="text-align:center;">
                         No records found.
                     </td>
                 </tr>
             }
         </tbody>
     </table>
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap">
+
+            <div class="text-muted small">
+                Page @Model.CurrentPage of @Model.TotalPages
+            </div>
+
+            <nav>
+                @Html.Partial("_Pagination", Model)
+            </nav>
+
+        </div>
+    }
 </div>

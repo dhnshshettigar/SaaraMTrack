@@ -3,94 +3,265 @@
 @{
     ViewBag.Title = "Dashboard";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    int role = Session["UserType"] != null ? (int)Session["UserType"] : 0;
+
+    var totalStatuses = Model.LeadStatusSummary != null ? Model.LeadStatusSummary.Sum(s => s.Count) : 0;
+    var start = 0m;
+    var donutParts = new List<string>();
+    if (totalStatuses > 0)
+    {
+        foreach (var s in Model.LeadStatusSummary)
+        {
+            var pct = Math.Round(((decimal)s.Count / totalStatuses) * 100m, 2);
+            var end = start + pct;
+            donutParts.Add($"{s.Color} {start}% {end}%");
+            start = end;
+        }
+    }
+    var donutStyle = totalStatuses > 0 ? $"conic-gradient({string.Join(", ", donutParts)})" : "#e9ecef";
+
+    var maxValue = Model.MonthlyPayments != null && Model.MonthlyPayments.Any()
+        ? Model.MonthlyPayments.Max(m => (m.Paid + m.Outstanding))
+        : 0m;
+    if (maxValue == 0m) { maxValue = 1m; }
 }
 
-<div class="dashboard-wrapper">
-    <main class="main-content">
 
-        <!-- STATS -->
-        <div class="stats">
-            <div class="card">
-                <p>Total Leads</p>
-                <h2>@Model.TotalLeads</h2>
-            </div>
 
-            <div class="card">
-                <p>Total Activities</p>
-                <h2>@Model.TotalActivities</h2>
-            </div>
-
-            <div class="card">
-                <p>Total Transactions</p>
-                <h2>@Model.TotalTransactions</h2>
-            </div>
+<!-- STATS -->
+<div class="dashboard-kpis">
+    <a href="/Lead/Index" class="kpi-card">
+        <span class="kpi-icon leads">LD</span>
+        <div>
+            <div class="kpi-label">Total Leads</div>
+            <div class="kpi-value">@Model.TotalLeads</div>
         </div>
+    </a>
 
-        <!-- RECENT LEADS -->
-        <div class="card table-card">
-            <h4>Recent Leads</h4>
+    <a href="/Lead/Index?view=activities" class="kpi-card">
+        <span class="kpi-icon activities">AC</span>
+        <div>
+            <div class="kpi-label">Total Activities</div>
+            <div class="kpi-value">@Model.TotalActivities</div>
+        </div>
+    </a>
 
-            <table>
-                <thead>
+    <a href="/Lead/Index?view=transactions" class="kpi-card">
+        <span class="kpi-icon transactions">TX</span>
+        <div>
+            <div class="kpi-label">Total Transactions</div>
+            <div class="kpi-value">@Model.TotalTransactions</div>
+        </div>
+    </a>
+
+    <div class="kpi-card">
+        <span class="kpi-icon payments">&#8377;</span>
+        <div>
+            <div class="kpi-label">Total Paid</div>
+            <div class="kpi-value">@String.Format("{0:0.00}", Model.TotalPaid)</div>
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <span class="kpi-icon outstanding">&#8377;</span>
+        <div>
+            <div class="kpi-label">Outstanding</div>
+            <div class="kpi-value">@String.Format("{0:0.00}", Model.TotalOutstanding)</div>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-row">
+    <div class="recent-leads-card">
+        <h4>Recent Leads</h4>
+
+        <table class="recent-leads-table data-table-responsive">
+            <thead>
+                <tr>
+                    <th>Lead</th>
+                    <th>Area</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var lead in Model.RecentLeads)
+                {
+                    string statusClass = "badge-default";
+
+                    switch (lead.LeadStatus?.ToLower())
+                    {
+                        case "open":
+                            statusClass = "badge-open";
+                            break;
+                        case "lead - cold":
+                            statusClass = "badge-cold";
+                            break;
+                        case "lead - warm":
+                            statusClass = "badge-warm";
+                            break;
+                        case "lead - hot":
+                        case "lead - hot (demo pending)":
+                            statusClass = "badge-hot";
+                            break;
+                        case "demo pending":
+                            statusClass = "badge-demo";
+                            break;
+                        case "demo over":
+                            statusClass = "badge-demo-over";
+                            break;
+                        case "order":
+                            statusClass = "badge-order";
+                            break;
+                        case "implemented":
+                            statusClass = "badge-implemented";
+                            break;
+                        case "training":
+                            statusClass = "badge-training";
+                            break;
+                        case "will pay":
+                            statusClass = "badge-willpay";
+                            break;
+                    }
+
+                    var initials = string.IsNullOrWhiteSpace(lead.LeadName) ? "LD" : string.Join("", lead.LeadName.Split(' ').Take(2).Select(s => s[0])).ToUpper();
+
                     <tr>
-                        <th>Lead Name</th>
-                        <th>Area</th>
+                        <td>
+                            <div class="lead-name-cell">
+                                <span class="lead-avatar">@initials</span>
+                                <div>
+                                    <div>@lead.LeadName</div>
+                                    <div class="lead-subtext">Lead</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@lead.AreaName</td>
+                        <td><span class="status-badge @statusClass">@lead.LeadStatus</span></td>
+                        <td>
+                            <div class="action-menu recent-action">
+                                <button type="button" class="action-menu-toggle" aria-label="Open actions">
+                                    <span class="action-dots">&#8942;</span>
+                                </button>
+                                <div class="action-menu-items">
+                                    <a href="/Lead/Edit/@lead.LeadId" class="action-menu-item">
+                                        <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                            <path d="M12 20h9" />
+                                            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                                        </svg>
+                                        Edit
+                                    </a>
+                                    @if (role == 1 || role == 2)
+                                    {
+                                        <a href="/Lead/Delete/@lead.LeadId"
+                                           class="action-menu-item text-danger"
+                                           onclick="return confirm('Are you sure you want to delete this lead?');">
+                                            <svg viewBox="0 0 24 24" class="action-menu-icon">
+                                                <polyline points="3 6 5 6 21 6" />
+                                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                                                <path d="M10 11v6" />
+                                                <path d="M14 11v6" />
+                                                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                                            </svg>
+                                            Delete
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- MOBILE CARDS -->
+        <div class="mobile-data-list">
+            @foreach (var lead in Model.RecentLeads)
+            {
+                string statusClass = "badge-default";
+                switch (lead.LeadStatus?.ToLower())
+                {
+                    case "open": statusClass = "badge-open"; break;
+                    case "lead - cold": statusClass = "badge-cold"; break;
+                    case "lead - warm": statusClass = "badge-warm"; break;
+                    case "lead - hot":
+                    case "lead - hot (demo pending)": statusClass = "badge-hot"; break;
+                    case "demo pending": statusClass = "badge-demo"; break;
+                    case "demo over": statusClass = "badge-demo-over"; break;
+                    case "order": statusClass = "badge-order"; break;
+                    case "implemented": statusClass = "badge-implemented"; break;
+                    case "training": statusClass = "badge-training"; break;
+                    case "will pay": statusClass = "badge-willpay"; break;
+                }
+
+                <div class="mobile-data-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">@lead.LeadName</h3>
+                            <div class="card-subtitle">Area: @lead.AreaName</div>
+                        </div>
+                        <span class="status-badge @statusClass">@lead.LeadStatus</span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="/Lead/Edit/@lead.LeadId" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        @if (role == 1 || role == 2)
+                        {
+                            <a href="/Lead/Delete/@lead.LeadId" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this lead?');">Delete</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="status-card">
+        <h4>Lead Status</h4>
+        <div class="status-donut" style="background:@donutStyle"></div>
+        <div class="status-legend">
+            @foreach (var item in Model.LeadStatusSummary)
+            {
+                <div class="status-legend-item">
+                    <span class="status-dot" style="background:@item.Color"></span>
+                    <span>@item.Status (@item.Count)</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="next-activities-card card">
+    <div class="next-activities-header">
+        <h4>Recent Next Activities</h4>
+        <a href="/ActivityReport/Index" class="small text-decoration-none">View All</a>
+    </div>
+
+    @if (Model.RecentNextActivities != null && Model.RecentNextActivities.Any())
+    {
+        var today = DateTime.Today;
+        <div class="table-responsive data-table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Lead</th>
+                        <th>Next Action</th>
+                        <th>Due</th>
                         <th>Status</th>
-                        <th>Action</th>
+                        <th>Owner</th>
+                        <th class="text-end">Open</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var lead in Model.RecentLeads)
+                    @foreach (var item in Model.RecentNextActivities)
                     {
-                        
-                            string statusClass = "badge-default";
-
-                            switch (lead.LeadStatus?.ToLower())
-                            {
-                                case "open":
-                                    statusClass = "badge-open";
-                                    break;
-                                case "lead - cold":
-                                    statusClass = "badge-cold";
-                                    break;
-                                case "lead - warm":
-                                    statusClass = "badge-warm";
-                                    break;
-                                case "lead - hot":
-                                case "lead - hot (demo pending)":
-                                    statusClass = "badge-hot";
-                                    break;
-                                case "demo pending":
-                                    statusClass = "badge-demo";
-                                    break;
-                                case "demo over":
-                                    statusClass = "badge-demo-over";
-                                    break;
-                                case "order":
-                                    statusClass = "badge-order";
-                                    break;
-                                case "implemented":
-                                    statusClass = "badge-implemented";
-                                    break;
-                                case "training":
-                                    statusClass = "badge-training";
-                                    break;
-                                case "will pay":
-                                    statusClass = "badge-willpay";
-                                    break;
-                            }
-                        
-
+                        var dueClass = item.NextActionDate.Date < today ? "due-overdue" : (item.NextActionDate.Date == today ? "due-today" : "due-upcoming");
                         <tr>
-                            <td>@lead.LeadName</td>
-                            <td>@lead.AreaName</td>
-                            <td>
-                                <span class="status-badge @statusClass">
-                                    @lead.LeadStatus
-                                </span>
-                            </td>
-                            <td>
-                                <a href="/Lead/Edit/@lead.LeadId">Edit</a>
+                            <td>@item.LeadName</td>
+                            <td>@item.NextAction</td>
+                            <td><span class="due-pill @dueClass">@item.NextActionDate.ToString("dd-MMM-yyyy")</span></td>
+                            <td>@item.LeadStatus</td>
+                            <td>@item.CreatedByName</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-primary" href="/Activity/Index?leadId=@item.LeadId">Open</a>
                             </td>
                         </tr>
                     }
@@ -98,5 +269,69 @@
             </table>
         </div>
 
-    </main>
+        <!-- MOBILE CARDS -->
+        <div class="mobile-data-list">
+            @foreach (var item in Model.RecentNextActivities)
+            {
+                var dueClass = item.NextActionDate.Date < today ? "due-overdue" : (item.NextActionDate.Date == today ? "due-today" : "due-upcoming");
+                <div class="mobile-data-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">@item.LeadName</h3>
+                            <div class="card-subtitle">By: @item.CreatedByName</div>
+                        </div>
+                        <span class="due-pill @dueClass">@item.NextActionDate.ToString("dd-MMM-yyyy")</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="data-row">
+                            <span class="data-label">Action</span>
+                            <span class="data-value">@item.NextAction</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Status</span>
+                            <span class="data-value">@item.LeadStatus</span>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a href="/Activity/Index?leadId=@item.LeadId" class="btn btn-sm btn-outline-primary">Open</a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-muted">No upcoming next activities.</div>
+    }
 </div>
+
+<div class="payments-card">
+    <h4>Paid vs Outstanding (Last 12 Months)</h4>
+    @if (Model.MonthlyPayments != null && Model.MonthlyPayments.Any())
+    {
+        <div class="payments-chart">
+            @foreach (var m in Model.MonthlyPayments)
+            {
+                var paidHeight = (m.Paid / maxValue) * 100m;
+                var outstandingHeight = (m.Outstanding / maxValue) * 100m;
+                <div class="chart-col">
+                    <div class="chart-stack">
+                        <div class="chart-bar paid" style="height:@paidHeight%"></div>
+                        <div class="chart-bar outstanding" style="height:@outstandingHeight%"></div>
+                    </div>
+                    <div class="chart-label">@m.MonthLabel</div>
+                </div>
+            }
+        </div>
+        <div class="chart-legend">
+            <span><i style="background:#4f46e5"></i> Paid</span>
+            <span><i style="background:#e5e7eb"></i> Outstanding</span>
+        </div>
+    }
+    else
+    {
+        <div class="text-muted">No data available.</div>
+    }
+</div>
+
+

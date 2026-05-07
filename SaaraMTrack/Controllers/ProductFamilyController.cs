@@ -16,44 +16,53 @@ namespace SaaraMTrack.Controllers
     {
        // string connStr = ConfigurationManager.ConnectionStrings["SaaraMTrackDb"].ConnectionString
         // GET: ProductFamily
-        public ActionResult Index()
+        public ActionResult Index(int page = 1, int pageSize = 10)
         {
 
             if (Session["UserId"] == null)
             {
                 return RedirectToAction("Login", "Account");
             }
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
 
-
-            List<ProductFamily> list = new List<ProductFamily>();
+            var model = new PagedResult<ProductFamily>
+            {
+                CurrentPage = page,
+                PageSize = pageSize
+            };
 
             using (SqlConnection con = DbHelper.GetConnectionString())
             {
                 con.Open();
-                string query = "Select * from ProductFamilies where IsActive=1";
+                string countQuery = "Select COUNT(*) from ProductFamilies where IsActive=1";
+                SqlCommand countCmd = new SqlCommand(countQuery, con);
+                model.TotalRecords = Convert.ToInt32(countCmd.ExecuteScalar());
+
+                string query = "Select * from ProductFamilies where IsActive=1 ORDER BY ProductFamilyName OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY";
                 SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@Offset", (page - 1) * pageSize);
+                cmd.Parameters.AddWithValue("@PageSize", pageSize);
                 SqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
                 {
-                    list.Add(new ProductFamily
+                    model.Items.Add(new ProductFamily
                     {
                         ProductFamilyId = (int)reader["ProductFamilyId"],
                         ProductFamilyName = reader["ProductFamilyName"].ToString()
                     });
                 }
             }
-                return View(list);
+                return View(model);
         }
         
         //Get - Create
         public ActionResult Create()
         {
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
@@ -63,9 +72,10 @@ namespace SaaraMTrack.Controllers
 
         //Post - Create
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Create(ProductFamily model)
         {
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
@@ -88,7 +98,7 @@ namespace SaaraMTrack.Controllers
 
         //Post - edit
         public ActionResult Edit(int id) {
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
@@ -114,8 +124,9 @@ namespace SaaraMTrack.Controllers
 
         //Post - edit
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Edit(ProductFamily model) {
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
@@ -137,9 +148,11 @@ namespace SaaraMTrack.Controllers
         }
 
         //Delete
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Delete(int id)
         {
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }

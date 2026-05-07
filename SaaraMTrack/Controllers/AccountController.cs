@@ -2,18 +2,14 @@
 using SaaraMTrack.Helpers;
 using SaaraMTrack.Models;
 using System;
-using System.Collections.Generic;
-using System.Configuration;
 using System.Data.SqlClient;
-using System.Linq;
-using System.Web;
 using System.Web.Mvc;
 
 namespace SaaraMTrack.Controllers
 {
     public class AccountController : Controller
     {
-        //private readonly string _conn = ConfigurationManager.ConnectionStrings["SaaraMTrackDB"].ConnectionString;
+        
         
         // GET: Login
         public ActionResult Login()
@@ -23,6 +19,7 @@ namespace SaaraMTrack.Controllers
 
         // POST: Login
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Login(LoginViewModel model)
         {
             if (!ModelState.IsValid)
@@ -31,7 +28,7 @@ namespace SaaraMTrack.Controllers
             using (SqlConnection con = DbHelper.GetConnectionString())
             {
                 string query = @"
-            SELECT UserId, UserName, PasswordHash, PasswordSalt, UserType
+             SELECT UserId, UserName, PasswordHash, PasswordSalt, UserType, ProfilePicture
             FROM Users
             WHERE UserName = @UserName
               AND IsActive = 1";
@@ -55,6 +52,9 @@ namespace SaaraMTrack.Controllers
                 string dbSalt = reader["PasswordSalt"] == DBNull.Value
                                 ? null
                                 : reader["PasswordSalt"].ToString();
+                string profilePicture = reader["ProfilePicture"] == DBNull.Value
+                                ? null
+                                : reader["ProfilePicture"].ToString();
 
                 bool isValid = false;
 
@@ -94,10 +94,16 @@ namespace SaaraMTrack.Controllers
                     return View(model);
                 }
 
+                // Update LastLogin
+                SqlCommand loginCmd = new SqlCommand("UPDATE Users SET LastLogin = GETDATE() WHERE UserId = @UserId", con);
+                loginCmd.Parameters.AddWithValue("@UserId", userId);
+                loginCmd.ExecuteNonQuery();
+
                 // LOGIN SUCCESS
                 Session["UserId"] = userId;
                 Session["UserName"] = userName;
                 Session["UserType"] = userType;
+                Session["ProfilePicture"] = profilePicture;
 
                 //UserLog
                 Helpers.UserLogHelper.Log(
@@ -130,12 +136,20 @@ namespace SaaraMTrack.Controllers
 
         public ActionResult ForgotPassword()
         {
+            int role = Session["UserType"] != null ? (int)Session["UserType"] : 0;
+            if (role != 1)   // Admin only
+                return RedirectToAction("Index", "Home");
             return View();
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult ForgotPassword(ForgotPasswordViewModel model)
         {
+            int role = Session["UserType"] != null ? (int)Session["UserType"] : 0;
+            if (role != 1)
+                return RedirectToAction("Index", "Home");
+
             if (!ModelState.IsValid)
                 return View(model);
 
@@ -172,5 +186,90 @@ namespace SaaraMTrack.Controllers
             return RedirectToAction("Login");
         }
 
+        public ActionResult ChangePassword()
+        {
+            if (Session["UserId"] == null)
+            {
+                return RedirectToAction("Login");
+            }
+
+            return RedirectToAction("Index", "Home");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ChangePassword(ChangePasswordViewModel model)
+        {
+            if (Session["UserId"] == null)
+            {
+                return RedirectToAction("Login");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                TempData["ResetError"] = "Please fill all fields correctly.";
+                return RedirectToAction("Index", "Home");
+            }
+
+            int userId = (int)Session["UserId"];
+
+            using (SqlConnection con = DbHelper.GetConnectionString())
+            {
+                string query = "SELECT PasswordHash, PasswordSalt FROM Users WHERE UserId=@UserId AND IsActive=1";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@UserId", userId);
+
+                con.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                if (!reader.Read())
+                {
+                    TempData["ResetError"] = "User not found.";
+                    return RedirectToAction("Index", "Home");
+                }
+
+                string dbPassword = reader["PasswordHash"].ToString();
+                string dbSalt = reader["PasswordSalt"] == DBNull.Value ? null : reader["PasswordSalt"].ToString();
+
+                bool isValid;
+
+                if (string.IsNullOrEmpty(dbSalt))
+                {
+                    isValid = model.OldPassword == dbPassword;
+                }
+                else
+                {
+                    isValid = PasswordHelper.Verify(model.OldPassword, dbPassword, dbSalt);
+                }
+
+                if (!isValid)
+                {
+                    TempData["ResetError"] = "Old password is incorrect.";
+                    return RedirectToAction("Index", "Home");
+                }
+
+                string newSalt = PasswordHelper.GenerateSalt();
+                string newHash = PasswordHelper.Hash(model.NewPassword, newSalt);
+
+                reader.Close();
+
+                SqlCommand updateCmd = new SqlCommand(
+                    "UPDATE Users SET PasswordHash=@Hash, PasswordSalt=@Salt WHERE UserId=@UserId", con);
+                updateCmd.Parameters.AddWithValue("@Hash", newHash);
+                updateCmd.Parameters.AddWithValue("@Salt", newSalt);
+                updateCmd.Parameters.AddWithValue("@UserId", userId);
+                updateCmd.ExecuteNonQuery();
+            }
+
+            UserLogHelper.Log(
+                (int)Session["UserId"],
+                Session["UserName"].ToString(),
+                "ChangePassword",
+                "User changed own password"
+            );
+
+            TempData["ResetSuccess"] = "Password updated successfully.";
+            return RedirectToAction("Index", "Home");
+        }
     }
 }

@@ -14,31 +14,39 @@ namespace SaaraMTrack.Controllers
 {
     public class GroupController : Controller
     {
-        //private readonly string connStr = ConfigurationManager.ConnectionStrings["SaaraMTrackDb"].ConnectionString;
         // GET: Group
-        public ActionResult Index()
+        public ActionResult Index(int page = 1, int pageSize = 10)
         {
             if (Session["UserId"] == null)
             {
                 return RedirectToAction("Login", "Account");
             }
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
 
-
-            List<Group> groups = new List<Group>();
+            var model = new PagedResult<Group>
+            {
+                CurrentPage = page,
+                PageSize = pageSize
+            };
 
             using (SqlConnection con = DbHelper.GetConnectionString()) {
-                string query = "select * from Groups where IsActive=1";
-                SqlCommand cmd = new SqlCommand(query, con);
+                string countQuery = "select count(*) from Groups where IsActive=1";
+                SqlCommand countCmd = new SqlCommand(countQuery, con);
                 con.Open();
+                model.TotalRecords = Convert.ToInt32(countCmd.ExecuteScalar());
+
+                string query = "select * from Groups where IsActive=1 ORDER BY GroupName OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY";
+                SqlCommand cmd = new SqlCommand(query, con);
+                cmd.Parameters.AddWithValue("@Offset", (page - 1) * pageSize);
+                cmd.Parameters.AddWithValue("@PageSize", pageSize);
                 SqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
                 {
-                    groups.Add(new Group
+                    model.Items.Add(new Group
                     {
                         GroupId = (int)reader["GroupId"],
                         GroupName = reader["GroupName"].ToString(),
@@ -46,14 +54,13 @@ namespace SaaraMTrack.Controllers
                     });
                 }
             }
-                return View(groups);
+            return View(model);
         }
 
         // GET: Group/Create
-
         public ActionResult Create()
         {
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
@@ -63,8 +70,9 @@ namespace SaaraMTrack.Controllers
 
         // POST: Group/Create
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Create(Group group) {
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
@@ -80,7 +88,6 @@ namespace SaaraMTrack.Controllers
                 cmd.Parameters.AddWithValue("@GroupName", group.GroupName);
                 con.Open();
                 cmd.ExecuteNonQuery();
-
             }
             return RedirectToAction("Index");
         }
@@ -88,7 +95,7 @@ namespace SaaraMTrack.Controllers
         // Edit - GET: Group/Edit/5
         public ActionResult Edit(int id)
         {
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
@@ -103,7 +110,7 @@ namespace SaaraMTrack.Controllers
                 con.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
                 if (reader.Read())
-                {
+                {   
                     group.GroupId = (int)reader["GroupId"];
                     group.GroupName = reader["GroupName"].ToString();
                 }
@@ -113,34 +120,35 @@ namespace SaaraMTrack.Controllers
 
         // Edit - POST: Group/Edit/5
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Edit(Group group)
         {
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
-
 
             if (!ModelState.IsValid)
                 return View(group);
 
             using (SqlConnection con = DbHelper.GetConnectionString())
             {
-                string query = "update Groups set GroupName=@GourpName where GroupId=@GroupId";
+                string query = "update Groups set GroupName=@GroupName where GroupId=@GroupId";
                 SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@GroupNAme", group.GroupName);
+                cmd.Parameters.AddWithValue("@GroupName", group.GroupName);
                 cmd.Parameters.AddWithValue("@GroupId", group.GroupId);
                 con.Open();
                 cmd.ExecuteNonQuery();
-
             }
-                return RedirectToAction("Index");
+            return RedirectToAction("Index");
         }
 
         //DELETE: Group/Delete/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Delete(int id)
         {
-            if (Session["UserType"] == null || (int)Session["UserType"] != 1)
+            if (Session["UserType"] == null || ((int)Session["UserType"] != 1 && (int)Session["UserType"] != 2))
             {
                 return RedirectToAction("Index", "Home");
             }
@@ -155,6 +163,5 @@ namespace SaaraMTrack.Controllers
             }
             return RedirectToAction("Index");
         }
-
     }
 }

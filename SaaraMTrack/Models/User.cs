@@ -26,6 +26,11 @@ namespace SaaraMTrack.Models
         public string UserTypeName { get; set; }
 
         public bool IsActive { get; set; }
+        
+        public string Email { get; set; }
+        public string Phone { get; set; }
+        public string ProfilePicture { get; set; }
+        public DateTime? LastLogin { get; set; }
 
     }
 }
